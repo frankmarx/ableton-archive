@@ -11,6 +11,7 @@ import { setArchived } from '../sync/setArchived.mjs'
 import { readMac } from '../sync/readMac.mjs'
 import { driveConnected, syncDrive } from '../sync/syncDrive.mjs'
 import { setCleanFolder } from '../send/cleanFolder.mjs'
+import { setMacFolder } from '../load/macFolder.mjs'
 import { forList } from './shared.mjs'
 
 // GET /api/archive: the project list and the drive's state.
@@ -48,12 +49,16 @@ export async function changeArchived({ body }) {
   return { ok: true }
 }
 
-// PUT /api/settings { driveFolder } or { cleanFolder }
+// PUT /api/settings { driveFolder }, { cleanFolder } or { macFolder }
 export async function changeSettings({ body }) {
   if (currentJob()?.status === 'running') throw httpError(409, 'Wait for the current sync or copy to finish first.')
   if (body.cleanFolder !== undefined) {
     await setCleanFolder(body.cleanFolder)
     return { cleanFolder: config.cleanFolder }
+  }
+  if (body.macFolder !== undefined) {
+    await setMacFolder(body.macFolder)
+    return { macFolder: config.macFolder }
   }
   const folder = path.resolve(String(body.driveFolder ?? '').trim())
   const stat = await fs.stat(folder).catch(() => null)

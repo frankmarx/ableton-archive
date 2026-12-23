@@ -15,6 +15,8 @@ export const setArchived = (projectId, archived) => callBackend('/archived', { m
 
 export const saveDriveFolder = (driveFolder) => callBackend('/settings', { method: 'PUT', body: { driveFolder } })
 
+export const saveMacFolder = (macFolder) => callBackend('/settings', { method: 'PUT', body: { macFolder } })
+
 export const saveCleanFolder = (cleanFolder) => callBackend('/settings', { method: 'PUT', body: { cleanFolder } })
 
 export const getPlugins = async (projectId, setId, { onMac = false, ...options } = {}) =>

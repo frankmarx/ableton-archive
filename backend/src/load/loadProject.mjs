@@ -7,7 +7,7 @@ import { readOrigin } from '../lib/notes.mjs'
 import { toMac } from '../lib/paths.mjs'
 import { closeSet, isAbletonContent, openSet, sampleRefs } from '../sync/setXml.mjs'
 import { cleanName, resolveFolder } from './destination.mjs'
-import { keepOlder } from '../send/keepOlder.mjs'
+import { keepOlder, removeOldest } from '../send/keepOlder.mjs'
 import { findOrigin } from '../sync/origin.mjs'
 import { planLoad, sampleKey } from './planLoad.mjs'
 import { relinkSet } from './relinkSet.mjs'
@@ -64,6 +64,8 @@ export async function loadProject(way, choice, progress) {
     await writeReport(path.join(building, way.note), way, result)
     if (replace) {
       result.older = await keepOlder(target, () => fs.rename(building, target))
+      // The update is done by now, so trouble here doesn't undo it.
+      result.olderRemoved = await removeOldest(result.older).catch(() => null)
     } else {
       await fs.mkdir(into, { recursive: true })
       await fs.rename(building, target)

@@ -9,7 +9,8 @@ import { readSentNote } from '../lib/notes.mjs'
 import { inBatches } from '../lib/inBatches.mjs'
 import { isInside, isJunk, nameKey } from '../lib/paths.mjs'
 import { listFolders } from '../load/destination.mjs'
-import { cleanFolderReady, OLDER } from './cleanFolder.mjs'
+import { cleanFolderState } from './cleanFolder.mjs'
+import { readOlderName } from './keepOlder.mjs'
 
 // Live rounds nothing, but some drives only keep dates to 2 seconds.
 export const sameDate = (a, b) => Math.abs(a - b) <= 2000
@@ -30,9 +31,13 @@ async function setsIn(folder, relative = '') {
 }
 
 async function listCopies() {
-  if (!(await cleanFolderReady())) return []
+  if (!(await cleanFolderState()).ready) return []
   const folders = await listFolders(config.cleanFolder)
-  const projects = folders.filter((entry) => entry.project && !isInside(OLDER, entry.path))
+  // Older versions aren't backups. They're told apart by name too, in case the
+  // folder they're in was called something else before.
+  const projects = folders.filter(
+    (entry) => entry.project && !isInside(config.olderVersionsFolder, entry.path) && !readOlderName(path.basename(entry.path)),
+  )
   return inBatches(projects, 8, async ({ path: folder }) => {
     const full = path.join(config.cleanFolder, folder)
     return { folder, note: await readSentNote(full), sets: await setsIn(full) }

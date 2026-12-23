@@ -37,7 +37,8 @@ feature.
    anything more, stop and ask first.
 2. **Never replace or delete a copy.** A second load or send gets `(2)` in its
    name. Updating a project in the clean folder moves the version there to
-   `Older versions` first, and the app never empties that folder.
+   `Older versions` first. Those are only deleted if the user sets
+   `keepOlderVersions` to a number. It's `"all"` by default: keep it that way.
 3. **A half-finished copy never looks finished.** Copies are built in a hidden
    `.loading-*` or `.sending-*` folder, checked, then renamed into place.
 4. **Never hide a problem with a sample.** Missing or uncertain samples go in
@@ -80,7 +81,9 @@ polls `/api/job`.
 
 | Where | What |
 | --- | --- |
-| `backend/src/config/config.mjs` | Every setting: port, folders, space to keep free |
+| `settings.json` | The user's drive, folders and limits. Not in git; `settings.example.json` is |
+| `backend/src/config/` | `settings.mjs` checks and explains that file, `config.mjs` loads and saves it |
+| `docs/` | For the user: setup and settings, and how the app behaves. Keep both current |
 | `backend/src/router.mjs`, `routes/` | The API, kept thin |
 | `backend/src/sync/` | Reading the drive; `setXml.mjs` knows the `.als` layout |
 | `backend/src/load/` | Finding samples, planning, copying, relinking, the report. Used by sends too |
@@ -90,7 +93,7 @@ polls `/api/job`.
 | `src/utils/directions.js` | What the shared buttons and windows say and call in each view |
 | `src/components/projects/`, `load/`, `mac/` | Browsing, the load and send window, the comparison |
 | `src/hooks/`, `utils/`, `services/` | State, pure helpers, backend calls |
-| `data/` | Saved list and settings. Not in git, safe to delete |
+| `data/` | Saved project lists. Not in git, safe to delete |
 | `Ableton Archive.app` | Double-click launcher for `npm start` |
 
 ## API
@@ -110,7 +113,7 @@ polls `/api/job`.
 | `GET /api/plugins` | A set's plugins, and which look installed |
 | `GET /api/audio` | Play a sample from a copy the app made |
 | `POST /api/open` | Open a loaded set, or show it in Finder |
-| `PUT /api/settings` | Change the drive folder or the clean folder |
+| `PUT /api/settings` | Change the drive folder, the clean folder or the Mac's projects folder |
 
 - An empty `setId` means the whole project.
 - `into` is inside the main projects folder. `''` is that folder, `Beats/` is
@@ -165,6 +168,12 @@ polls `/api/job`.
   project is archived. `findSample.mjs` handles that; keep it working.
 - **The notes are read back.** `lib/notes.mjs` finds lines like `From the Mac:`
   in the text files `writeReport.mjs` writes. Change both together.
+- **`settings.json` is edited by hand.** Folders in it haven't been through the
+  app's checks, so `cleanFolder.mjs` checks the clean folder on every use. A bad
+  file stops the app from starting. Don't fall back to defaults.
+- **Older versions are copies too.** They have notes naming a project on the
+  Mac. `copies.mjs` leaves them out by folder and by name, since the folder can
+  be renamed.
 - **Privacy prompts.** macOS can block the terminal from the drive, Music or
   Documents. That shows up as `EPERM`, not as a missing file.
 
@@ -186,10 +195,9 @@ polls `/api/job`.
 ## This setup
 
 Loads go to `~/Music/Ableton/Ableton Projects`. The launcher expects this repo
-at `~/Documents/Code/ableton-archive`. The drive folder and
-clean folder are set in the app and saved in `data/settings.json`, which isn't
-in git: this repo is public, so keep drive names, song names and personal paths
-out of it.
+at `~/Documents/Code/ableton-archive`. The port, 8799, is in the launcher too,
+so it isn't a setting. `settings.json` isn't in git: this repo is public, so
+keep drive names, song names and personal paths out of it.
 
 The user is a musician who codes: explain results plainly, and flag risks to
 their music before anything else.

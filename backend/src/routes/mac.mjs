@@ -6,7 +6,7 @@ import { cleanName, resolveFolder } from '../load/destination.mjs'
 import { toDrive } from '../load/directions.mjs'
 import { loadProject } from '../load/loadProject.mjs'
 import { compareCopy, updateChoice } from '../send/compareCopy.mjs'
-import { cleanFolderReady, requireCleanFolder } from '../send/cleanFolder.mjs'
+import { cleanFolderState, requireCleanFolder } from '../send/cleanFolder.mjs'
 import { matchCopies } from '../send/copies.mjs'
 import { findOrigin } from '../sync/origin.mjs'
 import { readMac } from '../sync/readMac.mjs'
@@ -17,12 +17,13 @@ import { choice, describePlan, forList } from './shared.mjs'
 // its copies in the clean folder.
 export async function listMac() {
   const { projects, unreadable } = await readMac()
-  const connected = await cleanFolderReady()
+  const { ready: connected, problem } = await cleanFolderState()
   const copies = await matchCopies(projects)
   return {
     macFolder: config.macFolder,
     cleanFolder: config.cleanFolder,
     connected,
+    cleanProblem: problem,
     drivePluggedIn: connected || (await driveConnected()),
     unreadable: unreadable.length,
     projects: await Promise.all(

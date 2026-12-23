@@ -10,7 +10,7 @@ import { cleanName, listFolders, resolveFolder } from '../load/destination.mjs'
 import { loadProject } from '../load/loadProject.mjs'
 import { toMacBook } from '../load/directions.mjs'
 import { inCopies } from '../load/planLoad.mjs'
-import { cleanFolderReady, OLDER } from '../send/cleanFolder.mjs'
+import { cleanFolderState } from '../send/cleanFolder.mjs'
 import { choice, describePlan } from './shared.mjs'
 
 // POST /api/check { projectId, setId }: what a load would do.
@@ -21,8 +21,8 @@ export async function checkLoad({ body }) {
 // GET /api/folders?for=: where a load can go, or with for=send, a send.
 export async function getFolders({ query }) {
   if (query.get('for') !== 'send') return { root: config.macFolder, folders: await listFolders(config.macFolder) }
-  const folders = (await cleanFolderReady()) ? await listFolders(config.cleanFolder) : []
-  return { root: config.cleanFolder, folders: folders.filter((entry) => !isInside(OLDER, entry.path)) }
+  const folders = (await cleanFolderState()).ready ? await listFolders(config.cleanFolder) : []
+  return { root: config.cleanFolder, folders: folders.filter((entry) => !isInside(config.olderVersionsFolder, entry.path)) }
 }
 
 // POST /api/load { projectId, setId, into, name }: into = a folder inside

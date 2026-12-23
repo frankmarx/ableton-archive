@@ -6,6 +6,12 @@ import { useAsyncAction } from '../../hooks/useAsyncAction.js'
 import { openInAbleton, showInFinder } from '../../services/archive.js'
 import { count, fileSize } from '../../utils/format.js'
 
+// null = clearing out old ones failed. The update itself is fine.
+function olderNews(removed) {
+  if (removed === null) return "Some old versions couldn't be deleted. You can do that in Finder."
+  return removed ? `${count(removed, 'older version')} deleted, as set in settings.json.` : 'Nothing was deleted.'
+}
+
 // After copying: what came over, what needs attention, and the way into
 // Ableton. The same report is saved in the project as a text file. A copy on
 // the drive isn't opened from here: it's the backup, not the one to work on.
@@ -21,7 +27,7 @@ function LoadReport({ project, result, onArchive, onClose }) {
         {complete ? ' Nothing the song plays is missing.' : ' Everything else is ready, but some samples are missing.'}
       </p>
       <p className="load__folder">{result.folder}</p>
-      {result.older && <p className="modal-panel__text">The version that was there is now in Older versions. Nothing was deleted.</p>}
+      {result.older && <p className="modal-panel__text">The version that was there is now in {result.older}. {olderNews(result.olderRemoved)}</p>}
       <MissingSamples samples={result.missing} />
       <ReviewSamples folder={result.folder} samples={result.review} />
       {error && (

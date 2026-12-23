@@ -179,6 +179,61 @@ test('one set sent under a new name is updated as that set', async () => {
   assert.equal((await find()).changed, false)
 })
 
+test('older versions are all kept until settings.json says how many', async () => {
+  const older = path.join(clean, 'Older versions')
+  const names = () => fs.readdirSync(older).filter((name) => name.startsWith('song Project')).sort()
+  let result
+  for (let i = 1; i < 4; i += 1) {
+    saveOnMac('Beats/song Project/song.als', { heard: [kick] }, 30 + i * 10)
+    result = await update('song', 'song Project')
+    assert.equal(result.olderRemoved, 0)
+  }
+  assert.equal(names().length, 4)
+  // Same name, but from another project: never touched.
+  const stranger = path.join(older, 'song Project, until 2020-01-01')
+  fs.mkdirSync(stranger)
+  fs.writeFileSync(path.join(stranger, 'Sent to drive.txt'), 'From the Mac: Elsewhere/song Project\n')
+
+  config.keepOlderVersions = 2
+  try {
+    saveOnMac('Beats/song Project/song.als', { heard: [kick] }, 80)
+    result = await update('song', 'song Project')
+    assert.equal(result.olderRemoved, 3)
+    assert.ok(fs.existsSync(result.older))
+    assert.deepEqual(names().map((name) => name.match(/\((\d+)\)$/)?.[1] ?? 'first'), ['first', '4', '5'])
+    assert.ok(fs.existsSync(stranger))
+    assert.ok(fs.existsSync(path.join(clean, 'Finished/Money Project')))
+
+    // The next one still counts as the newest.
+    saveOnMac('Beats/song Project/song.als', { heard: [kick] }, 90)
+    assert.match((await update('song', 'song Project')).older, /\(6\)$/)
+  } finally {
+    config.keepOlderVersions = Infinity
+  }
+})
+
+test('older versions never count as backups, even after their folder is renamed', async () => {
+  const count = (await onMac('song')).copies.length
+  config.olderVersionsFolder = 'Past'
+  assert.equal((await onMac('song')).copies.length, count)
+  config.olderVersionsFolder = 'Older versions'
+})
+
+test('a clean folder typed in settings.json gets the same checks', async () => {
+  config.cleanFolder = path.join(drive, 'Old')
+  await assert.rejects(send('song'), /already has other things/)
+  const listed = await listMac()
+  assert.equal(listed.connected, false)
+  assert.match(listed.cleanProblem, /already has other things/)
+  config.cleanFolder = path.join(drive, 'Clean 2')
+  assert.equal((await listMac()).connected, true)
+  await send('song')
+  assert.ok(fs.existsSync(path.join(drive, 'Clean 2/About this folder.txt')))
+  fs.rmSync(path.join(drive, 'Clean 2'), { recursive: true })
+  config.cleanFolder = clean
+  assert.deepEqual(oldFiles(), untouched)
+})
+
 test('sends Live 10 sets too', async () => {
   fs.mkdirSync(path.join(mac, 'ten Project/Samples/Imported'), { recursive: true })
   fs.writeFileSync(path.join(mac, 'ten Project/Samples/Imported/Tom.wav'), 'tom audio')

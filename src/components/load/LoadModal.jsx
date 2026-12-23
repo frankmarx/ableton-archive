@@ -87,7 +87,8 @@ function LoadModal({ project, set, copy, onClose, onLoaded, onArchive }) {
       )}
       {copy ? (
         <p className="modal-panel__text">
-          Replaces {copy.folder} with what's on your Mac. The version there now moves to Older versions, so nothing is lost.
+          Replaces {copy.folder} with what's on your Mac. The version there now is kept as an older version.
+          {check?.keepOlder && ` Only the newest ${check.keepOlder} are kept, so older ones may be deleted.`}
         </p>
       ) : (
         <SaveIn root={root} folders={folders} address={into} problem={problem} onAddress={setInto} />

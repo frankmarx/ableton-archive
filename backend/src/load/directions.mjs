@@ -6,7 +6,7 @@ import config from '../config/config.mjs'
 import { httpError } from '../lib/httpError.mjs'
 import { LOADED, SENT } from '../lib/notes.mjs'
 import { isInside } from '../lib/paths.mjs'
-import { OLDER, olderVersions, requireCleanFolder } from '../send/cleanFolder.mjs'
+import { olderVersions, requireCleanFolder } from '../send/cleanFolder.mjs'
 import { getArchive } from '../sync/archive.mjs'
 import { readMac } from '../sync/readMac.mjs'
 import { driveConnected } from '../sync/syncDrive.mjs'
@@ -44,7 +44,7 @@ export const toDrive = () => ({
     // Sending only ever writes inside the clean folder.
     const clean = path.resolve(config.cleanFolder)
     if (target === clean || !isInside(clean, target)) throw httpError(400, 'Projects can only be sent to the clean folder.')
-    if (isInside(olderVersions(), target)) throw httpError(400, `${OLDER} is where updates keep what they replace. Pick another folder.`)
+    if (isInside(olderVersions(), target)) throw httpError(400, `${config.olderVersionsFolder} is where updates keep what they replace. Pick another folder.`)
   },
   building: '.sending-',
   note: SENT,

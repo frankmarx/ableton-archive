@@ -16,9 +16,9 @@ function MacNotices({ mac, error }) {
         </Notice>
       )}
       {mac.cleanFolder && !mac.connected && (
-        <Notice title={mac.drivePluggedIn ? "Can't find the clean folder" : 'Drive not connected'}>
+        <Notice title={mac.drivePluggedIn ? "Can't use the clean folder" : 'Drive not connected'}>
           {mac.drivePluggedIn
-            ? `${mac.cleanFolder} isn't there. If it was moved or renamed, press Change and pick it again.`
+            ? mac.cleanProblem
             : "You can still browse. Plug it in to see what's backed up, and to send a project."}
         </Notice>
       )}

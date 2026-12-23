@@ -25,6 +25,9 @@ export async function describePlan(way, wanted) {
     size: plan.size,
     free: plan.free,
     fits: plan.free - plan.size >= config.keepFreeBytes,
+    low: plan.free - plan.size < config.warnFreeBytes,
+    // null = every older version is kept.
+    keepOlder: config.keepOlderVersions === Infinity ? null : config.keepOlderVersions,
     samples: plan.linked,
     added: plan.added,
     missing: plan.missing,

@@ -25,6 +25,12 @@ function LoadCheck({ check }) {
           It would leave {sending ? 'the drive' : 'your Mac'} almost full. Free up some space, or {verb.toLowerCase()} one set instead of the whole project.
         </Notice>
       )}
+      {check.fits && check.low && (
+        <Notice tone="warning" title="Space is getting low">
+          This leaves {fileSize(check.free - check.size)} free {sending ? 'on the drive' : 'on your Mac'}.
+          {sending && ' Older versions are full copies, so clearing some out is the quickest way to get space back.'}
+        </Notice>
+      )}
       {sending && onlyHere.length > 0 && (
         <Notice tone="warning" title="Some audio stays only on your Mac">
           Clean copies leave out {onlyHere.join(' and ')}. Keep the project on your Mac if you still want them.

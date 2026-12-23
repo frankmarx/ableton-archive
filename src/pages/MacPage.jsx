@@ -13,7 +13,7 @@ import ProjectOrigin from '../components/mac/ProjectOrigin.jsx'
 import ProjectView from '../components/projects/ProjectView.jsx'
 import { useArchive } from '../hooks/useArchive.js'
 import { useBrowseOptions } from '../hooks/useBrowseOptions.js'
-import { getMac, saveCleanFolder } from '../services/archive.js'
+import { getMac, saveCleanFolder, saveMacFolder } from '../services/archive.js'
 import { backupState } from '../utils/backup.js'
 import { landing, parentOf } from '../utils/directories.js'
 import { count } from '../utils/format.js'
@@ -58,8 +58,8 @@ function MacPage({ place }) {
     openFolder(path)
   }
 
-  async function pickCleanFolder(path) {
-    await saveCleanFolder(path)
+  const pick = (save) => async (path) => {
+    await save(path)
     await refresh()
   }
 
@@ -85,7 +85,13 @@ function MacPage({ place }) {
               folder={mac.cleanFolder}
               placeholder="/Volumes/My Drive/Clean Projects"
               hint="The full path of a new or empty folder on the drive. If it doesn't exist yet, it's made for you."
-              onSave={pickCleanFolder}
+              onSave={pick(saveCleanFolder)}
+            />
+            <FolderSetting
+              label="Projects folder on your Mac"
+              folder={mac.macFolder}
+              hint="Projects in the old folder stay where they are."
+              onSave={pick(saveMacFolder)}
             />
           </div>
         )}

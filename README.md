@@ -4,6 +4,9 @@ Browse the Ableton projects on a hard drive, load any of them onto the
 MacBook ready to open, and send them back to a clean folder on the drive. Runs only on this Mac and works
 offline.
 
+New here? Start with [docs/setup.md](docs/setup.md). What each part does is in
+[docs/how-it-works.md](docs/how-it-works.md).
+
 ## Run it
 
 ```
@@ -69,8 +72,8 @@ the same window as loading. The copy's report is `Sent to drive.txt`.
 Each project then says if it's backed up. If the Mac's version has changed, its
 page lists what's different (sets, tempo, tracks, plugins, samples) and
 **Update the drive's version** sends the new one. The version it replaces moves
-to `Older versions` in the clean folder. The app never deletes those, so clear
-them out yourself when you need the space.
+to `Older versions` in the clean folder. Those are full copies, and they're all
+kept unless you set `keepOlderVersions` in `settings.json`.
 
 - Old takes and unused audio aren't sent. The app warns you first, since
   anything recorded on the Mac may be nowhere else.
@@ -87,9 +90,8 @@ from the drive, though, they'd need those samples found again.
 
 ## Settings
 
-The drive and clean folders are picked in the app. Everything else is in
-`backend/src/config/config.mjs`: port, destination folder, and how much
-space to keep free (5 GB).
+Your drive, folders and space limits are in `settings.json`, made the first time
+the app runs. [docs/setup.md](docs/setup.md) explains each one.
 
 ## Code
 
@@ -107,7 +109,8 @@ npm run lint
 | `backend/src/routes/` | The API, kept thin |
 | `backend/src/send/` | The clean folder, and comparing it with the Mac |
 | `src/components/projects/`, `load/`, `mac/` | The lists, the load and send modal, the comparison |
-| `data/` | The saved list and settings (not in git; safe to delete) |
+| `data/` | The saved lists (not in git; safe to delete) |
+| `docs/` | Setup and settings, and how the app behaves |
 
 Code style, and the rules that keep the drive safe, are in `CLAUDE.md`. How
 Ableton stores projects and links samples is in `CONTEXT.md`.

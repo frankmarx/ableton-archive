@@ -45,6 +45,18 @@ project folder. For each set:
 - Changes made on the Mac are **not** copied back to the drive.
 - Plugins, Ableton Packs and Kontakt libraries aren't copied.
 
+### Before you delete a backup
+
+Test the loaded copy in Ableton Live first. The app checks that every sample
+it linked is there, but it can't tell whether the song sounds right.
+
+1. Open each set in the loaded project and play it through.
+2. Check that Live isn't reporting missing files, and read
+   `Loaded from drive.txt` for missing or uncertain samples.
+3. Remember that the copy leaves out old takes. Only the original has them.
+
+Until every set passes, keep the original and its backups.
+
 ## Archiving
 
 **Archive**, on a project's page or after a load, hides a project from the
@@ -74,8 +86,7 @@ npm run lint
 | `backend/src/load/` | Finding samples, planning, copying, relinking, the report |
 | `backend/src/routes/` | The API, kept thin |
 | `src/components/projects/`, `load/` | The list, and the load modal |
-| `surface/` | Copies missing samples and stems off the Surface onto the drive |
 | `data/` | The saved list and settings (not in git; safe to delete) |
 
-Frontend rules are the same as `charonrecords`: one component per file with
-its CSS beside it, logic in `hooks/`, backend calls in `services/`.
+Code style, and the rules that keep the drive safe, are in `CLAUDE.md`. How
+Ableton stores projects and links samples is in `CONTEXT.md`.

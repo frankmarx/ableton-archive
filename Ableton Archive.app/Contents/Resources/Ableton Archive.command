@@ -8,6 +8,10 @@ PROJECT="${RESOURCES:h:h:h}"
 [[ -f "$PROJECT/backend/server.mjs" ]] || PROJECT="$HOME/Documents/Code/ableton-archive"
 clear
 
+# Names the Terminal window.
+title() { printf '\e]0;%s\a' "$1" }
+title "Ableton Archive"
+
 stop() {
   echo
   echo "$1"
@@ -24,8 +28,17 @@ command -v npm >/dev/null || stop "Can't find Node. Follow step 4 in docs/setup.
 
 # Only installs when something's missing, so it still starts offline.
 if ! npm ls >/dev/null 2>&1; then
-  echo "Installing what the app needs. This needs internet, just this once."
+  if [[ -d node_modules ]]; then
+    title "Updating Ableton Archive"
+    echo "Updating Ableton Archive. This needs internet, and can take a minute."
+  else
+    title "First Time Setup"
+    echo "First time setup. This needs internet, just this once, and can take a minute."
+  fi
+  echo "The app opens by itself when it's done."
   npm install || stop "The install didn't finish. Check your internet, then try again."
+  title "Ableton Archive"
+  clear
 fi
 
 # Opens the window as soon as the app answers.

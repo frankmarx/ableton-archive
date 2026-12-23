@@ -109,12 +109,17 @@ are. [Settings](#settings) explains them.
 
 ## 7. Start it
 
+Close Terminal: click its window and press Command-Q. You're done with typing
+commands.
+
 In Finder, open your folder and double-click **Ableton Archive**.
 
-A new Terminal window opens. You can close the old one. The first time, it installs a few more things
-into the app's folder, which can take a minute. Then the app opens in a window
-of its own. Keep that Terminal window open while you use it. To quit,
-close it.
+One new Terminal window opens, named **First Time Setup**. It installs a few more
+things into the app's folder, which can take a minute. Then its name changes to
+**Ableton Archive**, and the app opens in a window of its own.
+
+Keep the **Ableton Archive** Terminal window open while you use the app. To quit,
+close it. If Terminal asks about ending what's running, choose **Terminate**.
 
 If the app's window doesn't open, go to <http://localhost:8799> in your browser.
 
@@ -198,8 +203,7 @@ never deletes any, and you clear them out in Finder.
 
 Quit the app, right-click its folder, and choose **New Terminal at Folder**. Then
 run this. It skips `settings.json`, so yours stays as it is. Don't use the
-download command from step 3 for this: it would
-put the default settings back.
+download command from step 3 for this: it would put the default settings back.
 
 ```
 curl -fL https://github.com/frankmarx/ableton-archive/archive/refs/heads/main.tar.gz | tar xz --strip-components 1 --exclude '*/settings.json'

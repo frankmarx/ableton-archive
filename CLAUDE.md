@@ -196,8 +196,9 @@ polls `/api/job`.
 
 ## This setup
 
-Loads go to `~/Music/Ableton/Ableton Projects`. The launcher expects this repo
-at `~/Documents/Code/ableton-archive`. The port, 8799, is in the launcher too,
+Loads go to `~/Music/Ableton/Ableton Projects`. This repo is at
+`~/Documents/Code/ableton-archive`, but the launcher works from any folder as long
+as it stays next to the code. The port, 8799, is in the launcher too,
 so it isn't a setting. This repo is public, so keep
 drive names, song names and personal paths out of it.
 

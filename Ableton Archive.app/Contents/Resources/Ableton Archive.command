@@ -2,7 +2,10 @@
 # Runs in Terminal. An interactive login shell, so node is found the same way
 # as when you type the commands yourself.
 RESOURCES="${0:A:h}"
-PROJECT="$HOME/Documents/Code/ableton-archive"
+# The folder this app is in. If the app was moved out on its own, the place it
+# used to have to be.
+PROJECT="${RESOURCES:h:h:h}"
+[[ -f "$PROJECT/backend/server.mjs" ]] || PROJECT="$HOME/Documents/Code/ableton-archive"
 clear
 
 stop() {
@@ -12,12 +15,12 @@ stop() {
   exit 1
 }
 
-cd "$PROJECT" || stop "Can't open $PROJECT. If the folder moved, change PROJECT in this script."
+cd "$PROJECT" || stop "Can't find the rest of the app. Put Ableton Archive back in the folder it came in. To have it somewhere else too, drag it to the Dock."
 
 # The setup guide puts Node in the project's own folder. Without that, it's
 # whichever one is installed.
 [[ -x "$PROJECT/node/bin/node" ]] && export PATH="$PROJECT/node/bin:$PATH"
-command -v npm >/dev/null || stop "Can't find Node. Follow step 3 in docs/setup.md, then try again."
+command -v npm >/dev/null || stop "Can't find Node. Follow step 4 in docs/setup.md, then try again."
 
 # Only installs when something's missing, so it still starts offline.
 if ! npm ls >/dev/null 2>&1; then

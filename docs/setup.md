@@ -7,36 +7,40 @@ does once it's running is in [how-it-works.md](how-it-works.md).
 You need macOS 13.5 or newer, and the internet for setup. After the first start,
 the app works offline.
 
-Every gray box below is a command. Copy it, paste it into Terminal, and press
-Return. Do them in order, and wait for each one to finish.
+## 1. Make a folder
 
-## 1. Open Terminal
+In Finder, make a new folder for the app, anywhere on your Mac. Call it whatever
+you like, such as `Ableton Archive`. Don't put it on the hard drive: the app
+won't install properly there.
 
-Press Command-Space, type `Terminal`, and press Return.
+## 2. Open Terminal in that folder
 
-## 2. Download the app
+Right-click the folder and choose **New Terminal at Folder**. It may be inside
+**Services**, at the bottom of the menu.
 
-Make a folder for it:
+If it isn't there, open Terminal from Spotlight (Command-Space). Type `cd` and a
+space, drag the folder onto the Terminal window, and press Return.
+
+Every gray box from here on is a command. Copy it, paste it into that Terminal
+window, and press Return. Do them in order, and wait for each one to finish.
+
+First, check you're in the right place. This should print a path ending in your
+new folder's name:
 
 ```
-mkdir -p ~/Documents/Code/ableton-archive
+pwd
 ```
 
-Go into that folder:
-
-```
-cd ~/Documents/Code/ableton-archive
-```
-
-Download the app into it:
+## 3. Download the app
 
 ```
 curl -fL https://github.com/frankmarx/ableton-archive/archive/refs/heads/main.tar.gz | tar xz --strip-components 1
 ```
 
-If macOS asks whether Terminal may use your Documents folder, allow it.
+If macOS asks whether Terminal may use the folder, allow it. When it's done, the
+app's files show up in your folder in Finder.
 
-## 3. Add Node
+## 4. Add Node
 
 Node is what runs the app. This puts it inside the app's folder, so nothing is
 installed on the rest of your Mac and it doesn't need your password.
@@ -59,7 +63,7 @@ Check that it worked. This should print `v24.24.0`:
 node/bin/node -v
 ```
 
-## 4. Find your drive's name
+## 5. Find your drive's name
 
 Plug in the drive, then list what's connected:
 
@@ -77,7 +81,7 @@ ls "/Volumes/My Drive"
 Remember two things: the drive's name, and the folder your projects are in. If
 macOS asks whether Terminal may use a removable drive, allow it.
 
-## 5. Edit your settings
+## 6. Edit your settings
 
 Open the settings file in TextEdit:
 
@@ -93,7 +97,7 @@ Change these three lines, keeping the quotes and the commas:
 "cleanFolder": "Clean Projects",
 ```
 
-- **`driveName`**: the drive's name from step 4, exactly as it was listed.
+- **`driveName`**: the drive's name from step 5, exactly as it was listed.
 - **`driveFolder`**: the folder on the drive with your projects. For a folder
   inside another, write `Music/Ableton`. For the whole drive, leave it as `""`.
 - **`cleanFolder`**: a new folder on the drive for cleaned copies, called
@@ -103,13 +107,11 @@ Change these three lines, keeping the quotes and the commas:
 Press Command-S to save, then close TextEdit. The other lines can stay as they
 are. [Settings](#settings) explains them.
 
-## 6. Start it
+## 7. Start it
 
-```
-open "Ableton Archive.app"
-```
+In Finder, open your folder and double-click **Ableton Archive**.
 
-A second Terminal window opens. The first time, it installs a few more things
+A new Terminal window opens. You can close the old one. The first time, it installs a few more things
 into the app's folder, which can take a minute. Then the app opens in a window
 of its own. Keep that Terminal window open while you use it. To quit,
 close it.
@@ -120,8 +122,9 @@ Press **Sync drive**. The first sync reads every set, so a big drive takes a
 while. Later ones only read what changed. If macOS asks to use the drive or your
 Music folder, allow it.
 
-You're set up. From now on, only this step is needed: double-click **Ableton
-Archive** in `Documents/Code/ableton-archive`, or drag it to your Dock.
+You're set up. From now on, only this step is needed. To make it quicker, drag
+**Ableton Archive** to your Dock. Leave the original in its folder, since it needs
+the files around it. You can move or rename the whole folder.
 
 ## Settings
 
@@ -151,13 +154,8 @@ Your `settings.json` looks something like this:
 | `keepFreeGB` | A copy that would leave less space than this is refused |
 | `warnBelowGB` | A copy that would leave less space than this gets a warning first |
 
-To change them later, open the file again:
-
-```
-open -e ~/Documents/Code/ableton-archive/settings.json
-```
-
-Save it, then quit the app and start it again. You can also press **Change**
+To change them later, right-click `settings.json` in your folder and choose
+**Open With > TextEdit**. Save it, then quit the app and start it again. You can also press **Change**
 next to a folder in the app, which writes to the same file and needs no restart.
 
 - `driveFolder` and `cleanFolder` are inside the drive named in `driveName`. A
@@ -192,19 +190,16 @@ never deletes any, and you clear them out in Finder.
 | A folder "already has other things in it" | Pick a new or empty clean folder |
 | "Your Mac blocked access" | Allow Terminal under Files & Folders in System Settings |
 | "Ableton Archive is already running" | It's open in another Terminal window. Use that one, or quit it |
-| "Can't find Node" | Do step 3 again. Start with `cd ~/Documents/Code/ableton-archive` |
-| `no such file or directory: settings.json` | Run `cd ~/Documents/Code/ableton-archive`, then try again |
-| "Can't open .../Documents/Code/ableton-archive" | The app's folder was moved. Move it back, or change `PROJECT` in `Ableton Archive.app/Contents/Resources/Ableton Archive.command` |
+| "Can't find Node" | Do step 4 again, starting with **New Terminal at Folder** |
+| "settings.json does not exist" | Terminal isn't in your folder. Do step 2 again |
+| "Can't find the rest of the app" | Put **Ableton Archive** back in the folder it came in |
 
 ## Updating the app
 
-Quit the app, then run these. The second one skips `settings.json`, so yours
-stays as it is. Don't use the download command from step 2 for this: it would
+Quit the app, right-click its folder, and choose **New Terminal at Folder**. Then
+run this. It skips `settings.json`, so yours stays as it is. Don't use the
+download command from step 3 for this: it would
 put the default settings back.
-
-```
-cd ~/Documents/Code/ableton-archive
-```
 
 ```
 curl -fL https://github.com/frankmarx/ableton-archive/archive/refs/heads/main.tar.gz | tar xz --strip-components 1 --exclude '*/settings.json'
@@ -214,7 +209,7 @@ The next start installs anything new, so be online for it.
 
 ## Removing the app
 
-Quit it, then drag `Documents/Code/ableton-archive` to the Trash. Node and your
+Quit it, then drag its folder to the Trash. Node and your
 settings go with it. Your projects stay, on the Mac and on the drive. npm, which
 comes with Node, also leaves some downloads in a hidden folder. This deletes
 them, but skip it if you use Node for anything else:
@@ -225,8 +220,8 @@ rm -rf ~/.npm
 
 ## Working on the code
 
-To change the app itself, clone it with git instead of step 2, and update with
-`git pull`. Any Node from 20.19 works. To use the one from step 3, run
+To change the app itself, clone it with git instead of step 3, and update with
+`git pull`. Any Node from 20.19 works. To use the one from step 4, run
 `export PATH="$PWD/node/bin:$PATH"` in the app's folder first, once per Terminal
 window.
 

@@ -1,0 +1,8 @@
+#!/bin/bash
+# Clicking the app: start it in Terminal, or if it's already running, just
+# open its window.
+RESOURCES="$(cd "$(dirname "$0")/../Resources" && pwd)"
+if curl -sf -m 2 -o /dev/null http://localhost:8799/api/job; then
+  exec "$RESOURCES/open-window"
+fi
+exec open -a Terminal "$RESOURCES/Ableton Archive.command"

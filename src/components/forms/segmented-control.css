@@ -1,0 +1,29 @@
+/* SegmentedControl: equal-width option buttons, one active. */
+
+.segmented {
+  display: flex;
+  gap: 8px;
+}
+
+.segmented__option {
+  flex: 1;
+  min-height: 46px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.segmented__option:hover {
+  border-color: var(--color-accent);
+}
+
+.segmented__option--active {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}

@@ -1,0 +1,98 @@
+/* The card grid: DirectoryCard, ProjectCard and SetCard. */
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 14px;
+  list-style: none;
+}
+
+.card-grid > li {
+  display: grid;
+  min-width: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: left;
+}
+
+button.card {
+  transition: border-color 0.2s ease;
+}
+
+button.card:hover {
+  border-color: var(--color-accent);
+}
+
+/* Directories sit a step lighter, so they stand apart from projects. */
+.card--directory {
+  background: var(--color-surface-2);
+}
+
+.card__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.card__name {
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.folder-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--color-accent);
+}
+
+.card__found {
+  color: var(--color-accent);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+/* Pinned to the bottom, so facts line up across a row of cards. */
+.card__facts {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  color: var(--color-muted);
+  font-size: 0.86rem;
+}
+
+.card__size {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.card {
+    transition: none;
+  }
+}

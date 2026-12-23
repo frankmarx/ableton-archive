@@ -1,0 +1,19 @@
+/* ProjectFilters.jsx: search beside the sort buttons, stacked on phones,
+   with the view icons underneath. */
+
+.project-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@media (min-width: 760px) {
+  .project-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+
+  .project-filters .icon-pill {
+    grid-column: 1 / -1;
+  }
+}

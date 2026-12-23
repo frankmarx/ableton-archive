@@ -1,0 +1,41 @@
+/* ProgressBar.jsx: one line of text over a thin bar. */
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.progress__message {
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 0.92rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progress__bar {
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+.progress__bar::-webkit-progress-bar {
+  background: var(--color-border);
+}
+
+.progress__bar::-webkit-progress-value {
+  background: var(--color-accent);
+}
+
+.progress__bar::-moz-progress-bar {
+  background: var(--color-accent);
+}
+
+.progress__bar--waiting {
+  opacity: 0.35;
+}

@@ -1,0 +1,10 @@
+// Marks a directory, so it's never mistaken for a project.
+function FolderIcon() {
+  return (
+    <svg className="folder-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6a1.5 1.5 0 0 1 1.06.44L11.7 7H19.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" />
+    </svg>
+  )
+}
+
+export default FolderIcon

@@ -1,0 +1,89 @@
+/* IconPill.jsx: grey under the pointer, accent blue when selected. */
+
+.icon-pill {
+  display: flex;
+  width: fit-content;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+}
+
+.icon-pill__group {
+  display: flex;
+  gap: 2px;
+}
+
+/* The line between two groups. */
+.icon-pill__group + .icon-pill__group::before {
+  content: '';
+  width: 1px;
+  margin: 7px 4px 7px 6px;
+  background: var(--color-muted);
+  opacity: 0.5;
+}
+
+.icon-pill__button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 38px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.icon-pill__button:focus-visible {
+  border-radius: 999px;
+}
+
+.icon-pill__button svg {
+  width: 22px;
+  height: 22px;
+}
+
+.icon-pill__button[aria-pressed='true'] {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+
+.icon-pill__tip {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  z-index: 5;
+  padding: 5px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: 0.82rem;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.icon-pill__button:focus-visible .icon-pill__tip {
+  visibility: visible;
+}
+
+/* Touch screens keep "hover" after a tap, which would leave the tip up. */
+@media (hover: hover) {
+  .icon-pill__button:hover .icon-pill__tip {
+    visibility: visible;
+  }
+
+  .icon-pill__button[aria-pressed='false']:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+}
+
+/* The first icon sits at the screen's edge on a phone. */
+.icon-pill__group:first-child .icon-pill__button:first-child .icon-pill__tip {
+  left: 0;
+  transform: none;
+}

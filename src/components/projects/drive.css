@@ -1,0 +1,50 @@
+/* DriveStatus.jsx (header) and DriveFolder.jsx (under the title). */
+
+.drive-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.drive-status__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-muted);
+}
+
+.drive-status--on .drive-status__dot {
+  background: var(--color-good);
+}
+
+.drive-folder {
+  color: var(--color-muted);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.drive-folder-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 34rem;
+}
+
+.drive-folder-form__actions {
+  display: flex;
+  gap: 10px;
+}
+
+.drive-folder__error {
+  color: var(--color-bad);
+  font-size: 0.92rem;
+}
+
+@media (max-width: 639px) {
+  .drive-status {
+    display: none;
+  }
+}

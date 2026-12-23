@@ -1,0 +1,10 @@
+node_modules
+dist
+.DS_Store
+*.log
+
+# The saved drive list and settings (rebuilt by Sync drive)
+data
+
+# Your own drives, for the copy tool
+drive-copy/drives.json

@@ -1,0 +1,13 @@
+/* Loading.jsx: centers the swirl spinner with some room around it. */
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 1.5rem 0 2rem;
+}
+
+.loading--fill {
+  align-items: center;
+  min-height: calc(100dvh - var(--header-height));
+  padding: 0;
+}

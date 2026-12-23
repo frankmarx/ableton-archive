@@ -1,0 +1,45 @@
+/* ProjectView.jsx: the title block and the nested projects section. */
+
+.project-view__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.project-view__back {
+  margin-bottom: 8px;
+}
+
+.project-view__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.project-view__title h1 {
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  overflow-wrap: anywhere;
+}
+
+.project-view__facts {
+  color: var(--color-muted);
+}
+
+.project-view__nested {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.project-view__nested h2 {
+  font-size: 1.15rem;
+}
+
+.project-view__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}

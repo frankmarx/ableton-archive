@@ -1,0 +1,8 @@
+/* SwirlSpinner.jsx: the logo's swirl, drawn live in a muted accent. */
+
+.swirl-spinner {
+  width: 72px;
+  height: 72px;
+  /* Accent blended toward the card background, so it reads as quiet */
+  color: color-mix(in srgb, var(--color-accent) 45%, var(--color-surface));
+}

@@ -1,0 +1,185 @@
+/* LoadModal.jsx and everything inside it. */
+
+.load__size {
+  color: var(--color-muted);
+}
+
+.load__size strong {
+  color: var(--color-text);
+}
+
+.load__points {
+  padding-left: 1.1rem;
+  color: var(--color-muted);
+  font-size: 0.92rem;
+}
+
+.load__error {
+  color: var(--color-bad);
+  font-size: 0.95rem;
+}
+
+.load__folder {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.load__details {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-alt);
+}
+
+.load__details > summary {
+  padding: 10px 14px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.load__details--missing > summary {
+  color: var(--color-warn);
+}
+
+.load__details > :not(summary) {
+  max-height: 16rem;
+  margin: 0 14px 14px;
+  overflow-y: auto;
+}
+
+.sample-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  list-style: none;
+}
+
+.sample-list__name {
+  font-size: 0.92rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.sample-list__path {
+  color: var(--color-muted);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.review__title {
+  font-size: 1rem;
+}
+
+.review__options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+  list-style: none;
+}
+
+.review__option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.review__text {
+  min-width: 0;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.review__label {
+  margin-right: 4px;
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.play-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: #14100e;
+}
+
+.play-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.play-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ArchiveOriginal.jsx: under the report's main buttons. */
+.load__archive {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+/* EditableName.jsx: plain text until it's clicked. */
+.editable-name {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: text;
+}
+
+.editable-name__tip {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 5;
+  padding: 5px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: 0.82rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.editable-name:hover .editable-name__tip {
+  visibility: visible;
+}
+
+.editable-name__input {
+  width: min(20rem, 70%);
+  margin: -5px 0;
+  padding: 4px 8px;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  outline: none;
+  background: var(--color-bg);
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}

@@ -1,0 +1,36 @@
+/* PathBar.jsx: the path as one line of links that wraps when it's long. */
+
+.path-bar ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 0;
+  list-style: none;
+}
+
+.path-bar li {
+  color: var(--color-muted);
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.path-bar li + li::before {
+  content: '/';
+  margin-inline: 6px;
+  opacity: 0.6;
+}
+
+.path-bar__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  text-align: left;
+}
+
+.path-bar__link:hover {
+  text-decoration: underline;
+}
+
+.path-bar [aria-current] {
+  color: var(--color-text);
+}

@@ -1,0 +1,59 @@
+/* Modal.jsx: dimmed overlay + centered panel. */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(5, 7, 10, 0.7);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.modal-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 26rem;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  padding: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+/* Tall content scrolls the panel instead of being squeezed. */
+.modal-panel > * {
+  flex-shrink: 0;
+}
+
+.modal-panel--wide {
+  max-width: 40rem;
+}
+
+.modal-panel__title {
+  font-size: 1.15rem;
+}
+
+.modal-panel__text {
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--color-muted);
+}
+
+.modal-panel__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (min-width: 960px) {
+  .modal-panel__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}

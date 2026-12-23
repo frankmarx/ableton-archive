@@ -1,0 +1,164 @@
+/* Rows: ProjectList, ProjectRow, SetRow, FolderRows and DirectoryRow. */
+
+.project-list,
+.project__sets {
+  list-style: none;
+}
+
+.project {
+  border-bottom: 1px solid var(--color-border);
+  /* Hundreds of rows: skip drawing the ones off screen. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60px;
+}
+
+.project__toggle {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  width: 100%;
+  padding: 14px 8px;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  text-align: left;
+}
+
+.project__toggle:hover {
+  background: var(--color-bg-alt);
+}
+
+.project__toggle:focus-visible {
+  outline-offset: -2px;
+}
+
+.project__arrow {
+  text-align: center;
+  color: var(--color-muted);
+}
+
+.project__main,
+.set__main {
+  min-width: 0;
+}
+
+.project__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.project__name {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.project__badge {
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.project__badge--nested {
+  background: color-mix(in srgb, var(--color-warn) 14%, transparent);
+  color: var(--color-warn);
+}
+
+.project__folder {
+  display: block;
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project__date,
+.project__size {
+  color: var(--color-muted);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.project__date {
+  display: none;
+}
+
+.project__sets {
+  margin: 0 8px 14px 36px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.set {
+  padding: 12px 16px;
+}
+
+.set + .set {
+  border-top: 1px solid var(--color-border);
+}
+
+.set__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+
+.set__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.set--hit .set__name {
+  color: var(--color-accent);
+}
+
+.set__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.set__missing {
+  color: var(--color-warn);
+}
+
+.set__actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+@media (min-width: 760px) {
+  .project__toggle {
+    grid-template-columns: 20px minmax(0, 1fr) 7.5rem 5rem;
+  }
+
+  .project__date {
+    display: block;
+  }
+
+  .project__date,
+  .project__size {
+    text-align: right;
+  }
+}
+
+/* The whole-project button, above an unfolded project's sets. */
+.project__whole {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border);
+}

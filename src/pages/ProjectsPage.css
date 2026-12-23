@@ -1,0 +1,27 @@
+/* ProjectsPage.jsx: page spacing and the title block. */
+
+.projects-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-block: 40px 96px;
+}
+
+.projects-page__head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.projects-page__title {
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+}
+
+.projects-page__count,
+.projects-page__empty {
+  color: var(--color-muted);
+}
+
+.projects-page .notice {
+  margin: 0;
+}

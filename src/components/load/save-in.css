@@ -1,0 +1,186 @@
+/* SaveIn.jsx and FolderWindow.jsx: picking a folder in the load window. */
+
+.save-in {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.save-in__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.save-in__top h3 {
+  font-size: 1rem;
+}
+
+.save-in .icon-pill__button {
+  width: 40px;
+  height: 30px;
+}
+
+.save-in .icon-pill__button svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* The last icon sits at the window's edge. */
+.save-in .icon-pill__button .icon-pill__tip {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+.save-in__bar {
+  display: flex;
+  gap: 8px;
+}
+
+.save-in__up {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.save-in__up:hover:enabled {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.save-in__up:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.save-in__up svg {
+  width: 20px;
+  height: 20px;
+}
+
+.save-in__address {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  cursor: text;
+}
+
+.save-in__address:focus-within {
+  border-color: var(--color-accent);
+}
+
+.save-in__address--problem,
+.save-in__address--problem:focus-within {
+  border-color: var(--color-bad);
+}
+
+.save-in__address span {
+  flex: none;
+  color: var(--color-muted);
+}
+
+.save-in__address input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+}
+
+.save-in__address input::placeholder {
+  color: var(--color-muted);
+  opacity: 0.5;
+}
+
+.save-in__hint {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.save-in__hint--problem {
+  color: var(--color-bad);
+}
+
+.folder-window {
+  height: 172px;
+  margin: 0;
+  padding: 10px;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  list-style: none;
+}
+
+.folder-window--empty {
+  display: grid;
+  place-items: center;
+  color: var(--color-muted);
+}
+
+.folder-window--cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  align-content: start;
+  gap: 8px;
+}
+
+.folder-window__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.folder-window--cards .folder-window__item {
+  padding: 13px 12px;
+  border-color: var(--color-border);
+  background: var(--color-surface-2);
+}
+
+.folder-window__item svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--color-accent);
+}
+
+.folder-window__item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-window__item:hover:enabled {
+  border-color: var(--color-accent);
+}
+
+.folder-window__item:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

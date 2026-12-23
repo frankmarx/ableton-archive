@@ -74,8 +74,6 @@ polls `/api/job`.
 | `src/hooks/`, `utils/`, `services/` | State, pure helpers, backend calls |
 | `data/` | Saved list and settings. Not in git, safe to delete |
 | `Ableton Archive.app` | Double-click launcher for `npm start` |
-| `drive-copy/` | Standalone tool that copies music between two drives |
-| `surface/` | Standalone script that gathers missing samples off a Windows PC |
 
 ## API
 
@@ -150,7 +148,6 @@ polls `/api/job`.
 ## Not confirmed yet
 
 - Sets from Live 12: no test data so far.
-- `surface/`: never run on Windows by the person who wrote it.
 - "Installed" next to a plugin is a guess from filenames.
 - An archived project nested inside another archived one can't be put back
   until the outer one is.
@@ -167,8 +164,7 @@ polls `/api/job`.
 
 Loads go to `~/Music/Ableton/Ableton Projects`. The launcher expects this repo
 at `~/Documents/Code/ableton-archive`. The drive folder is set in the app and
-saved in `data/settings.json`, and the copy tool's drives are in
-`drive-copy/drives.json`. Neither file is in git: this repo is public, so keep
+saved in `data/settings.json`, which isn't in git: this repo is public, so keep
 drive names, song names and personal paths out of it.
 
 The user is a musician who codes: explain results plainly, and flag risks to

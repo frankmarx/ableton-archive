@@ -6,5 +6,5 @@ dist
 # The saved drive list and settings (rebuilt by Sync drive)
 data
 
-# Your own drives, for the copy tool
+# Left over from a removed tool. Can hold personal drive names.
 drive-copy/drives.json

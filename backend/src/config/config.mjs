@@ -39,11 +39,15 @@ function readFile(file) {
     if (error.code === 'ENOENT') return null
     throw error
   }
-  try {
-    const raw = JSON.parse(text)
-    if (raw && typeof raw === 'object' && !Array.isArray(raw)) return raw
-  } catch {
-    // Said below.
+  // TextEdit can turn typed quotes into curly ones. Those are only straightened
+  // when the file doesn't read as it is, since a folder's name can have them.
+  for (const attempt of [text, text.replace(/[“”„]/g, '"')]) {
+    try {
+      const raw = JSON.parse(attempt)
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) return raw
+    } catch {
+      // Said below.
+    }
   }
   throw new Error(`${file} can't be read. Look for a missing comma or quote, or delete it to start over.`)
 }

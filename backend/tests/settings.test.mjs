@@ -80,6 +80,10 @@ test('the first run makes settings.json, keeping folders picked before', () => {
     const file = path.join(install, 'settings.json')
     assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), { ...DEFAULTS, driveName: 'Loud', cleanFolder: 'Clean' })
 
+    // As TextEdit can leave it.
+    fs.writeFileSync(file, '{ “driveName”: “Loud”, "driveFolder": "Music" }')
+    execFileSync('node', args, { env })
+
     fs.writeFileSync(file, '{ "driveName": "Loud", }')
     const run = spawnSync('node', args, { env, encoding: 'utf8' })
     assert.equal(run.status, 1)

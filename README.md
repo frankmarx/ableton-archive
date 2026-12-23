@@ -1,92 +1,64 @@
 # Ableton Archive
 
-Browse the Ableton projects on a hard drive and load any of them onto the
-MacBook, ready to open. Runs only on this Mac and works
-offline.
+Years of Ableton projects on a hard drive, and no idea what's in half of them?
+This Mac app lists every project on the drive and loads any of them onto your
+MacBook, with all their samples found and relinked. When you're done, it sends a
+clean copy back to the drive and tells you what's backed up.
 
-## Run it
+It runs only on your Mac, works offline, and leaves your old projects alone. The
+one thing it changes there is a folder's name, when you archive a project.
 
-```
-npm install     # first time only
-npm start       # then open http://localhost:8799
-```
+## Where to go
 
-Or double-click **Ableton Archive.app** in this folder: it does both in
-Terminal, then opens the app in its own Chrome window.
-
-Plug in the drive and press **Sync drive**. After that the list can be
-browsed with the drive unplugged. Switch between directories and all
-projects, and between cards and rows; the app remembers both. If macOS asks whether your terminal may
-use a removable drive or the Music folder, allow it.
-
-Needs Node 20.19 or newer (`node -v`).
-
-## What loading does
-
-Load one set, or a whole project with every set in it. Either way you get a
-project folder. For each set:
-
-1. Finds every sample the set plays: in the project, where the set last saw
-   it (drive or Mac), then anywhere on the drive by name and size, confirmed
-   with the checksum Ableton saves.
-2. Copies the set and those samples to `~/Music/Ableton/Ableton Projects`,
-   or a folder inside it that you click to or type (never inside
-   another project). Outside samples go in `Samples/Imported`.
-   Click its name in the load window to call the copy something else.
-3. Clears old takes (take lanes) from the copy and links every sample to its
-   new place.
-4. Checks the finished copy, then shows a report. It's also saved in the
-   project as `Loaded from drive.txt`.
-
-- If two different files could be the right one, the best match is used and
-  the others go in `Samples/Needs Review` with `ALT` in the name.
-- Loading only reads the drive. A second load makes a new "(2)" folder
-  instead of replacing the first.
-- Changes made on the Mac are **not** copied back to the drive.
-- Plugins, Ableton Packs and Kontakt libraries aren't copied.
-
-### Before you delete a backup
-
-Test the loaded copy in Ableton Live first. The app checks that every sample
-it linked is there, but it can't tell whether the song sounds right.
-
-1. Open each set in the loaded project and play it through.
-2. Check that Live isn't reporting missing files, and read
-   `Loaded from drive.txt` for missing or uncertain samples.
-3. Remember that the copy leaves out old takes. Only the original has them.
-
-Until every set passes, keep the original and its backups.
-
-## Archiving
-
-**Archive**, on a project's page or after a load, hides a project from the
-list. It adds `(archived)` to the folder's name on the drive and changes
-nothing inside. **Show archived** lists them, and **Put back in the list**
-undoes it. Other projects that borrow its samples still load. Opened straight
-from the drive, though, they'd need those samples found again.
-
-## Settings
-
-The drive folder can be changed in the app. Everything else is in
-`backend/src/config/config.mjs`: port, destination folder, and how much
-space to keep free (5 GB).
-
-## Code
-
-```
-npm run dev      # app + backend with live reload, http://localhost:5180
-npm test         # backend on a small fake drive, and the directory view
-npm run lint
-```
-
-| Folder | What's there |
+| Guide | What's in it |
 | --- | --- |
-| `backend/src/sync/` | Reading the drive: `scanFolder`, `readSet`, `groupProjects` |
-| `backend/src/sync/setXml.mjs` | How an `.als` file is laid out (Live 9-11) |
-| `backend/src/load/` | Finding samples, planning, copying, relinking, the report |
-| `backend/src/routes/` | The API, kept thin |
-| `src/components/projects/`, `load/` | The list, and the load modal |
-| `data/` | The saved list and settings (not in git; safe to delete) |
+| [Setup](docs/setup.md) | Start here. Installing the app and choosing your folders, with nothing but a MacBook, Ableton and a hard drive |
+| [How it works](docs/how-it-works.md) | What every part of the app does, and what happens to your files |
+| [Developer setup](docs/dev-setup.md) | Running it from the code and changing it |
 
-Code style, and the rules that keep the drive safe, are in `CLAUDE.md`. How
-Ableton stores projects and links samples is in `CONTEXT.md`.
+## What it does
+
+- **On the drive:** browse, search, and hide old projects by archiving them.
+- **Load to MacBook:** copy a set or a whole project to the Mac, ready to open.
+- **On My Mac:** see which projects are backed up, and what's changed since.
+- **Send to Harddrive:** put a clean copy in a folder of its own on the drive.
+- **Run full backup:** send everything that's out of date or not backed up.
+
+**Before you delete any backup, open the new copy in Live and play it through.**
+The app checks that every sample it linked is there. It can't hear whether the
+song sounds right. See [Before you delete a
+backup](docs/how-it-works.md#before-you-delete-a-backup).
+
+## Glossary
+
+**Ableton's words**
+
+| Word | Meaning |
+| --- | --- |
+| Set | One `.als` file. It's what you open in Live, usually one song or version |
+| Project | A folder with one or more sets and their samples |
+| Sample | Any audio file a set uses, including your own recordings |
+| Take | One pass of a recording. Live keeps the ones you didn't use in take lanes |
+| Plugin | An instrument or effect made by someone else, installed separately from Live |
+| Pack | Sounds installed through Ableton |
+
+**This app's words**
+
+| Word | Meaning |
+| --- | --- |
+| Drive folder | The folder on your hard drive with your old projects |
+| Projects folder | The folder on your Mac where loaded projects go |
+| Clean folder | The folder on the drive that only holds copies sent from the app |
+| Clean copy | A project with its samples gathered inside it, and old takes and unused audio left out |
+| Sync | Reading the drive to refresh the list of projects |
+| Load | Copying from the drive to the Mac |
+| Send | Copying from the Mac to the clean folder |
+| Full backup | Sending every project that's out of date or not backed up |
+| Relink | Pointing a set at its samples' new places, so Live finds them |
+| Archive | Hiding a project from the list. It stays on the drive, with `(archived)` added to its folder's name |
+| Original | The old project on the drive that a copy was made from |
+| Out of date | Changed on the Mac since it was last sent |
+| Older version | What was in the clean folder before you updated it. A full copy, kept in `Older versions` |
+| Missing sample | One the app couldn't find anywhere. It's listed in the report |
+| Needs review | A sample where the app wasn't sure which file is the right one |
+| Report | The text file in each copy: where it came from, and any sample to check |

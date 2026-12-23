@@ -1,0 +1,10 @@
+{
+  "driveName": "My Drive",
+  "driveFolder": "Music",
+  "cleanFolder": "",
+  "macFolder": "~/Music/Ableton/Ableton Projects",
+  "olderVersionsFolder": "Older versions",
+  "keepOlderVersions": "all",
+  "keepFreeGB": 5,
+  "warnBelowGB": 20
+}

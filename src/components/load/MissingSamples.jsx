@@ -1,6 +1,6 @@
 import { count } from '../../utils/format.js'
 
-// Samples the set plays that aren't on the drive or the Mac, with where
+// Samples the set plays that weren't found anywhere, with where
 // Ableton last saw each one.
 function MissingSamples({ samples }) {
   if (samples.length === 0) return null

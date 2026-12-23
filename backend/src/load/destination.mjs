@@ -1,22 +1,22 @@
-// Where a load goes: the main projects folder, or a folder inside it. Never
+// Where a copy goes: the main folder (`root`), or a folder inside it. The root
+// is the Mac's projects folder for a load and the clean folder for a send. Never
 // inside another project, where Ableton would mix the two up.
 
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import config from '../config/config.mjs'
 import { httpError } from '../lib/httpError.mjs'
 import { isInside } from '../lib/paths.mjs'
 
-const isProject = (entries) =>
+export const isProject = (entries) =>
   entries.some((entry) => (entry.isDirectory() ? entry.name === 'Ableton Project Info' : entry.name.toLowerCase().endsWith('.als')))
 
 // Every folder inside the main one, { path, project }. Projects are listed so
 // the app can show what's there, but not looked inside.
-export async function listFolders() {
+export async function listFolders(root) {
   const found = []
   async function look(relative) {
-    const entries = await fs.readdir(path.join(config.macFolder, relative), { withFileTypes: true }).catch(() => null)
+    const entries = await fs.readdir(path.join(root, relative), { withFileTypes: true }).catch(() => null)
     if (!entries) return
     const project = relative !== '' && isProject(entries)
     if (relative) found.push({ path: relative, project })
@@ -40,8 +40,8 @@ export function cleanName(typed = '') {
 // An address from the app as a full path. '' = the main folder. Ending in a
 // slash means that folder, existing or not; anything after the last slash is
 // a new folder's name. New ones are only made once the copy is finished.
-export async function resolveFolder(typed = '') {
-  const root = path.resolve(config.macFolder)
+export async function resolveFolder(typed, main) {
+  const root = path.resolve(main)
   const wanted = typed.trim().replace(/^~(?=\/|$)/, os.homedir())
   const folder = path.resolve(root, wanted)
   if (!isInside(root, folder)) throw httpError(400, `Pick a folder inside ${root}.`)

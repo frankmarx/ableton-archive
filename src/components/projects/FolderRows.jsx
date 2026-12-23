@@ -20,7 +20,7 @@ function FolderRows({ directories, found, onOpenFolder, onOpenProject }) {
             <span className="project__main">
               <span className="project__title">
                 <span className="project__name">{project.name}</span>
-                <ProjectBadges project={project} />
+                <ProjectBadges project={project} brief />
               </span>
               {hits && (
                 <span className="project__folder">

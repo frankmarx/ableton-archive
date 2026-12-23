@@ -7,7 +7,7 @@ import ProjectList from './ProjectList.jsx'
 import { landing, openDirectory, within } from '../../utils/directories.js'
 import { searchProjects, sortDirectories } from '../../utils/projectList.js'
 
-// The drive, one directory at a time or every project at once, as cards or
+// The drive or the Mac, one directory at a time or every project at once, as cards or
 // rows. In a directory, a search covers everything below it.
 function BrowseView({ projects, root, folder, options, onOpenFolder, onOpenProject, onLoad }) {
   const { search, sort, view, layout } = options

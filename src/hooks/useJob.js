@@ -4,9 +4,10 @@ import { getJob } from '../services/archive.js'
 const POLL_MS = 400
 
 // Follows a long task (a sync or a load) until it finishes. watch(job)
-// starts following; onFinish gets the finished job.
-export function useJob(onFinish) {
-  const [job, setJob] = useState(null)
+// starts following; onFinish gets the finished job. `started` is one that was
+// already running.
+export function useJob(onFinish, started = null) {
+  const [job, setJob] = useState(started)
   const onFinishRef = useRef(onFinish)
   useEffect(() => {
     onFinishRef.current = onFinish

@@ -1,6 +1,7 @@
 import './drive.css'
 
-// Header: whether the drive is plugged in, and Sync drive.
+// Header: whether the drive is plugged in, and Sync drive. The Mac's list
+// keeps itself up to date, so without onSync there's no button.
 function DriveStatus({ connected, syncing, onSync }) {
   return (
     <>
@@ -8,9 +9,11 @@ function DriveStatus({ connected, syncing, onSync }) {
         <span className="drive-status__dot" aria-hidden="true" />
         {connected ? 'Drive connected' : 'Drive not connected'}
       </p>
-      <button type="button" className="btn btn-primary btn--small" disabled={syncing || !connected} onClick={onSync}>
-        {syncing ? 'Syncing' : 'Sync drive'}
-      </button>
+      {onSync && (
+        <button type="button" className="btn btn-primary btn--small" disabled={syncing || !connected} onClick={onSync}>
+          {syncing ? 'Syncing' : 'Sync drive'}
+        </button>
+      )}
     </>
   )
 }

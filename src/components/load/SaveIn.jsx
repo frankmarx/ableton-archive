@@ -11,7 +11,7 @@ const LAYOUTS = [
   { value: 'rows', label: 'Show as a list', icon: <ListIcon /> },
 ]
 
-// Where the project goes on the Mac: click through the folders, or type in
+// Where the copy goes: click through the folders, or type in
 // the address bar. A name after the last slash makes a new folder.
 //   address  see utils/saveAddress.js
 function SaveIn({ root, folders, address, problem, onAddress }) {

@@ -66,6 +66,17 @@
   font-weight: 600;
 }
 
+.project__badge--good {
+  background: color-mix(in srgb, var(--color-good) 14%, transparent);
+  color: var(--color-good);
+}
+
+.project__badge--bad {
+  background: color-mix(in srgb, var(--color-bad) 14%, transparent);
+  color: var(--color-bad);
+}
+
+.project__badge--warn,
 .project__badge--nested {
   background: color-mix(in srgb, var(--color-warn) 14%, transparent);
   color: var(--color-warn);

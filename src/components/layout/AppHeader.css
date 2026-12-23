@@ -28,6 +28,13 @@
   text-transform: uppercase;
 }
 
+/* On a phone the tabs need the room, so only the swirl stays. */
+@media (max-width: 639px) {
+  .brand > span {
+    display: none;
+  }
+}
+
 .app-header__end {
   display: flex;
   align-items: center;

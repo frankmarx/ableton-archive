@@ -16,7 +16,7 @@ function ProjectRow({ project, hits, open, onToggle, onLoad }) {
         <span className="project__main">
           <span className="project__title">
             <span className="project__name">{project.name}</span>
-            <ProjectBadges project={project} />
+            <ProjectBadges project={project} brief={!open} />
           </span>
           <span className="project__folder">{parent}</span>
         </span>

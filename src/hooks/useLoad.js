@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
-import { checkLoad, startLoad } from '../services/archive.js'
+import { useDirection } from './useDirection.js'
 import { useJob } from './useJob.js'
 
 // One trip through the load modal: check what's needed, copy, report.
-//   setId  the set to load, or '' for the whole project
-export function useLoad(projectId, setId, onLoaded) {
+//   setId  the set to copy, or '' for the whole project
+//   copy   the folder of the drive's copy to update, or undefined
+export function useLoad(projectId, setId, copy, onLoaded) {
+  const { check: checkCopy, start } = useDirection()
   const [checked, setChecked] = useState({ for: null, check: null, error: '' })
   const [startError, setStartError] = useState('')
   const { job, running, watch } = useJob((finished) => finished.status === 'done' && onLoaded())
@@ -12,16 +14,16 @@ export function useLoad(projectId, setId, onLoaded) {
   const key = `${projectId}/${setId}`
   useEffect(() => {
     const controller = new AbortController()
-    checkLoad(projectId, setId, { signal: controller.signal })
+    checkCopy(projectId, setId, { copy, signal: controller.signal })
       .then((check) => setChecked({ for: key, check, error: '' }))
       .catch((err) => err.name !== 'AbortError' && setChecked({ for: key, check: null, error: err.message }))
     return () => controller.abort()
-  }, [key, projectId, setId])
+  }, [checkCopy, key, projectId, setId, copy])
 
   async function load(into, name) {
     setStartError('')
     try {
-      watch(await startLoad(projectId, setId, into, name))
+      watch(await start(projectId, setId, into, name, copy))
     } catch (err) {
       setStartError(err.message)
     }

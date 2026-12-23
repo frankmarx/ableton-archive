@@ -1,4 +1,8 @@
 node_modules
+
+# Node itself, when it's installed just for this app (docs/setup.md)
+/node
+
 dist
 .DS_Store
 *.log
@@ -6,8 +10,7 @@ dist
 # The saved project lists (rebuilt by Sync drive)
 data
 
-# Your own drive and folders. settings.example.json is the one to share.
-/settings.json
+# Half-written settings. settings.json itself is in git, with the defaults.
 /settings.json.new
 
 # Left over from a removed tool. Can hold personal drive names.

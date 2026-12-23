@@ -1,6 +1,6 @@
-// Where everything is. Yours to change in settings.json, which is made from
-// the defaults the first time the app runs. The app writes to it too, when a
-// folder is picked there.
+// Where everything is. Yours to change in settings.json, which starts out the
+// same as settings.example.json. The app writes to it too, when a folder is
+// picked there.
 
 import fs from 'node:fs'
 import os from 'node:os'
@@ -49,7 +49,7 @@ function readFile(file) {
       // Said below.
     }
   }
-  throw new Error(`${file} can't be read. Look for a missing comma or quote, or delete it to start over.`)
+  throw new Error(`${file} can't be read. Look for a missing comma or quote, or copy settings.example.json over it to start again.`)
 }
 
 function writeFile(raw) {
@@ -58,9 +58,14 @@ function writeFile(raw) {
   fs.renameSync(`${settingsFile}.new`, settingsFile)
 }
 
-// The first settings.json, keeping folders picked before there was one.
-function firstSettings() {
-  const before = readFile(path.join(fixed.dataDir, 'settings.json')) ?? {}
+// Folders used to be picked in the app only, and kept in data/. They move to
+// settings.json while it's still untouched. null = nothing to move.
+const oldFile = path.join(fixed.dataDir, 'settings.json')
+
+function moveOldSettings(current) {
+  const untouched = !current || JSON.stringify({ ...DEFAULTS, ...current }) === JSON.stringify(DEFAULTS)
+  const before = untouched && readFile(oldFile)
+  if (!before) return null
   const driveName = before.driveFolder?.match(/^\/Volumes\/([^/]+)/)?.[1] ?? DEFAULTS.driveName
   const raw = { ...DEFAULTS, driveName }
   for (const key of ['driveFolder', 'cleanFolder']) if (before[key]) raw[key] = shorten(key, before[key], driveName, home)
@@ -70,9 +75,13 @@ function firstSettings() {
 function start() {
   let raw = readFile(settingsFile)
   if (overrides) raw = { ...Object.fromEntries(given.filter(isSetting)), ...raw }
-  else if (!raw) {
-    raw = firstSettings()
-    writeFile(raw)
+  else {
+    const moved = moveOldSettings(raw)
+    if (moved || !raw) {
+      raw = moved ?? DEFAULTS
+      writeFile(raw)
+    }
+    if (moved) fs.rmSync(oldFile)
   }
   return { ...resolveSettings(raw, home), ...fixed }
 }

@@ -65,7 +65,7 @@ test("picking a folder in the app keeps the file's other settings", async () => 
 })
 
 // A copy of just the config code, to run as someone's own install would.
-test('the first run makes settings.json, keeping folders picked before', () => {
+test('folders picked before settings.json move into it, once', () => {
   const install = fs.mkdtempSync(path.join(os.tmpdir(), 'archive-install-'))
   try {
     for (const file of ['backend/src/config/config.mjs', 'backend/src/config/settings.mjs', 'backend/src/lib/httpError.mjs']) {
@@ -74,11 +74,18 @@ test('the first run makes settings.json, keeping folders picked before', () => {
     }
     fs.mkdirSync(path.join(install, 'data'))
     fs.writeFileSync(path.join(install, 'data/settings.json'), JSON.stringify({ driveFolder: '/Volumes/Loud/Music', cleanFolder: '/Volumes/Loud/Clean' }))
+    fs.copyFileSync(path.join(repo, 'settings.example.json'), path.join(install, 'settings.json'))
     const env = { ...process.env, ARCHIVE_CONFIG: '' }
     const args = [path.join(install, 'backend/src/config/config.mjs')]
     execFileSync('node', args, { env })
     const file = path.join(install, 'settings.json')
     assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), { ...DEFAULTS, driveName: 'Loud', cleanFolder: 'Clean' })
+    assert.ok(!fs.existsSync(path.join(install, 'data/settings.json')))
+
+    // It's made again if it's deleted.
+    fs.rmSync(file)
+    execFileSync('node', args, { env })
+    assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), DEFAULTS)
 
     // As TextEdit can leave it.
     fs.writeFileSync(file, '{ “driveName”: “Loud”, "driveFolder": "Music" }')

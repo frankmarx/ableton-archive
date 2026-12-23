@@ -22,7 +22,8 @@ npm test
 npm run build
 ```
 
-Needs Node 20.19+. After a backend change, restart the server, `npm run dev`
+Needs Node 20.19+. `docs/setup.md` has users put it in `node/`, which isn't in
+git, and the launcher uses that one first. After a backend change, restart the server, `npm run dev`
 included. Before calling work done, run lint, test and build.
 
 ## Rules that must hold
@@ -81,7 +82,8 @@ polls `/api/job`.
 
 | Where | What |
 | --- | --- |
-| `settings.json` | The user's drive, folders and limits. Not in git; `settings.example.json` is |
+| `settings.json` | The user's drive, folders and limits. In git with the defaults, for the user to edit |
+| `settings.example.json` | The same defaults, to go back to. Change both together |
 | `backend/src/config/` | `settings.mjs` checks and explains that file, `config.mjs` loads and saves it |
 | `docs/` | For the user: setup and settings, and how the app behaves. Keep both current |
 | `backend/src/router.mjs`, `routes/` | The API, kept thin |
@@ -196,8 +198,12 @@ polls `/api/job`.
 
 Loads go to `~/Music/Ableton/Ableton Projects`. The launcher expects this repo
 at `~/Documents/Code/ableton-archive`. The port, 8799, is in the launcher too,
-so it isn't a setting. `settings.json` isn't in git: this repo is public, so
-keep drive names, song names and personal paths out of it.
+so it isn't a setting. This repo is public, so keep
+drive names, song names and personal paths out of it.
+
+**Never commit the user's own `settings.json`.** It's tracked, so an edited one
+shows up as a change. Leave it out of commits, or on their Mac run
+`git update-index --skip-worktree settings.json` once so git ignores the edits.
 
 The user is a musician who codes: explain results plainly, and flag risks to
 their music before anything else.

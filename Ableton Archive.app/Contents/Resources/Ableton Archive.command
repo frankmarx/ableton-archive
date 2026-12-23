@@ -14,6 +14,11 @@ stop() {
 
 cd "$PROJECT" || stop "Can't open $PROJECT. If the folder moved, change PROJECT in this script."
 
+# The setup guide puts Node in the project's own folder. Without that, it's
+# whichever one is installed.
+[[ -x "$PROJECT/node/bin/node" ]] && export PATH="$PROJECT/node/bin:$PATH"
+command -v npm >/dev/null || stop "Can't find Node. Follow step 3 in docs/setup.md, then try again."
+
 # Only installs when something's missing, so it still starts offline.
 if ! npm ls >/dev/null 2>&1; then
   echo "Installing what the app needs. This needs internet, just this once."

@@ -22,7 +22,8 @@ browsed with the drive unplugged. Switch between directories and all
 projects, and between cards and rows; the app remembers both. If macOS asks whether your terminal may
 use a removable drive or the Music folder, allow it.
 
-Needs Node 20.19 or newer (`node -v`).
+Needs Node 20.19 or newer (`node -v`). The setup guide puts it in this folder,
+and the double-click app finds it there.
 
 ## What loading does
 
@@ -90,8 +91,16 @@ from the drive, though, they'd need those samples found again.
 
 ## Settings
 
-Your drive, folders and space limits are in `settings.json`, made the first time
-the app runs. [docs/setup.md](docs/setup.md) explains each one.
+Your drive, folders and space limits are in `settings.json`, ready to edit.
+[docs/setup.md](docs/setup.md) explains each one. `settings.example.json` is an
+untouched copy to go back to.
+
+If you cloned this with git, run this once before editing, so your drive and
+folder names don't end up in a commit:
+
+```
+git update-index --skip-worktree settings.json
+```
 
 ## Code
 

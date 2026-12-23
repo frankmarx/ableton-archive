@@ -1,5 +1,5 @@
-// Every setting in one place. The drive folder can be changed in the app
-// (saved to data/settings.json); the rest is edited here.
+// Every setting in one place. The drive and clean folders are picked in the
+// app (saved to data/settings.json); the rest is edited here.
 
 import fs from 'node:fs'
 import os from 'node:os'
@@ -11,10 +11,13 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.
 const defaults = {
   port: 8799,
   // What "Sync drive" reads. Set yours in the app. Never written to, except
-  // to rename a project's folder when it's archived.
+  // to rename a project's folder when it's archived, and in cleanFolder.
   driveFolder: '/Volumes/My Drive/Music',
   // Where loaded projects go.
   macFolder: path.join(os.homedir(), 'Music/Ableton/Ableton Projects'),
+  // Where "Send to Harddrive" puts cleaned projects. Set in the app; '' = not
+  // picked yet.
+  cleanFolder: '',
   // The saved drive list and settings.
   dataDir: path.join(root, 'data'),
   distDir: path.join(root, 'dist'),
@@ -34,11 +37,18 @@ try {
   // No saved settings yet.
 }
 
-// Points the app at another drive folder and remembers it.
-export function saveDriveFolder(folder) {
+// Changes the folders picked in the app ({ driveFolder, cleanFolder }) and
+// remembers them.
+export function saveSettings(changes) {
+  let saved = {}
+  try {
+    saved = JSON.parse(fs.readFileSync(settingsFile, 'utf8'))
+  } catch {
+    // Nothing saved yet.
+  }
   fs.mkdirSync(config.dataDir, { recursive: true })
-  fs.writeFileSync(settingsFile, JSON.stringify({ driveFolder: folder }, null, 2))
-  config.driveFolder = folder
+  fs.writeFileSync(settingsFile, JSON.stringify({ ...saved, ...changes }, null, 2))
+  Object.assign(config, changes)
 }
 
 export default config

@@ -31,7 +31,7 @@ function ReviewSamples({ folder, samples }) {
             <p className="sample-list__name">{sample.name}</p>
             <p className="sample-list__path">
               {sample.reason === 'different'
-                ? 'More than one file on the drive has this name and size. If the one in use sounds wrong, swap in an alternate from Samples/Needs Review.'
+                ? 'More than one file has this name and size. If the one in use sounds wrong, swap in an alternate from Samples/Needs Review.'
                 : "The name matches, but this may not be the exact recording. Check that it sounds right."}
             </p>
             <ul className="review__options">

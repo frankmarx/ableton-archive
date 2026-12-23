@@ -4,8 +4,9 @@ import { inBatches } from '../lib/inBatches.mjs'
 import { isAudio, isJunk } from '../lib/paths.mjs'
 
 // Lists every set and audio file under a folder, plus which folders are
-// Ableton projects. Paths come back relative to the folder. Reads only.
-export async function scanFolder(root, onProgress = () => {}) {
+// Ableton projects. Paths come back relative to the folder. `skip` is a full
+// path to leave out. Reads only.
+export async function scanFolder(root, onProgress = () => {}, skip = '') {
   const found = { sets: [], audio: [], projectFolders: [], unreadable: [] }
   let queue = ['']
 
@@ -26,7 +27,7 @@ export async function scanFolder(root, onProgress = () => {}) {
         const relative = folder ? `${folder}/${entry.name}` : entry.name
         if (entry.isDirectory()) {
           if (entry.name === 'Ableton Project Info') found.projectFolders.push(folder)
-          else deeper.push(relative)
+          else if (path.join(root, relative) !== skip) deeper.push(relative)
         } else if (entry.isFile()) {
           // Ableton's own Backup folder holds older saves of the same set.
           const isSet = entry.name.toLowerCase().endsWith('.als') && path.basename(folder) !== 'Backup'

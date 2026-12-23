@@ -1,21 +1,21 @@
 import { useCallback, useEffect, useState } from 'react'
-import { getArchive } from '../services/archive.js'
-
-// The project list and the drive's state. archive null = loading. Checks
-// again when you come back to the tab, so plugging in the drive shows up.
-export function useArchive() {
+// A project list and the drive's state. archive null = loading. Checks again
+// when you come back to the tab, so plugging in the drive or saving in Live
+// shows up.
+//   getList  getArchive for the drive, getMac for the Mac
+export function useArchive(getList) {
   const [archive, setArchive] = useState(null)
   const [error, setError] = useState('')
 
   const refresh = useCallback(
     () =>
-      getArchive()
+      getList()
         .then((next) => {
           setArchive(next)
           setError('')
         })
         .catch((err) => setError(err.message)),
-    [],
+    [getList],
   )
 
   useEffect(() => {

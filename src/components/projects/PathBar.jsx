@@ -1,7 +1,7 @@
 import './PathBar.css'
 
-// Where you are on the drive. Every folder above is a link to it.
-//   root  the synced drive folder
+// Where you are on the drive or the Mac. Every folder above is a link to it.
+//   root  the drive folder, or the Mac's projects folder
 //   path  a folder inside it, or '' for the top
 //   isHere(path)  opening that folder would land right back here, because
 //                 it only holds this one, so it isn't a link
@@ -10,7 +10,7 @@ function PathBar({ root, path, isHere = () => false, onOpen }) {
   const crumbs = [{ name: root, path: '' }, ...parts.map((name, i) => ({ name, path: parts.slice(0, i + 1).join('/') }))]
 
   return (
-    <nav className="path-bar" aria-label="Location on the drive">
+    <nav className="path-bar" aria-label="Location">
       <ol>
         {crumbs.map((crumb, i) => (
           <li key={crumb.path}>

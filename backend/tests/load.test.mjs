@@ -8,6 +8,7 @@ import { getArchive } from '../src/sync/archive.mjs'
 import { syncDrive } from '../src/sync/syncDrive.mjs'
 import { setArchived } from '../src/sync/setArchived.mjs'
 import { listFolders, resolveFolder } from '../src/load/destination.mjs'
+import { toMacBook } from '../src/load/directions.mjs'
 import { loadProject } from '../src/load/loadProject.mjs'
 import { sampleRefs } from '../src/sync/setXml.mjs'
 
@@ -20,7 +21,7 @@ const everyFile = (folder) =>
 const project = async (name) => (await getArchive()).projects.find((entry) => entry.name === name)
 const load = async (name, setName) => {
   const found = await project(name)
-  return loadProject({ projectId: found.id, setId: setName && found.sets.find((set) => set.name === setName).id }, quiet)
+  return loadProject(toMacBook(), { projectId: found.id, setId: setName && found.sets.find((set) => set.name === setName).id }, quiet)
 }
 const refsOf = (file) => sampleRefs(gunzipSync(fs.readFileSync(file)).toString())
 
@@ -169,30 +170,30 @@ test("an archived project can be put back, but never over another folder", async
 
 test('saves into a folder you pick or type, and never into a project', async () => {
   const { id } = await project('twins')
-  const into = (folder) => loadProject({ projectId: id, setId: '', into: folder }, quiet)
+  const into = (folder) => loadProject(toMacBook(), { projectId: id, setId: '', into: folder }, quiet)
   const first = await into('Beats/Old ones')
   assert.equal(first.folder, path.join(mac, 'Beats/Old ones/twins Project'))
   assert.equal(refsOf(first.sets[0].file)[0].path, path.join(first.folder, 'Samples/Imported/Clap.wav'))
   assert.equal((await into(`${mac}/Beats/Old ones/`)).name, 'twins (2) Project')
-  assert.deepEqual(await listFolders().then((all) => all.filter((entry) => entry.path.startsWith('Beats'))), [
+  assert.deepEqual(await listFolders(mac).then((all) => all.filter((entry) => entry.path.startsWith('Beats'))), [
     { path: 'Beats', project: false },
     { path: 'Beats/Old ones', project: false },
     { path: 'Beats/Old ones/twins (2) Project', project: true },
     { path: 'Beats/Old ones/twins Project', project: true },
   ])
 
-  await assert.rejects(resolveFolder('Beats/Old ones'), /^Error: Old ones already exists here\.$/)
-  await assert.rejects(resolveFolder('Beats/Old ones/twins Project/'), /twins Project already exists here/)
-  await assert.rejects(resolveFolder('Beats/Old ones/twins Project/Samples/New'), /twins Project already exists here/)
-  assert.equal(await resolveFolder('Beats/Brand new/'), path.join(mac, 'Beats/Brand new'))
-  for (const outside of ['..', '../elsewhere', '/tmp', '~', `${mac}-other`]) await assert.rejects(resolveFolder(outside), /Pick a folder inside/)
+  await assert.rejects(resolveFolder('Beats/Old ones', mac), /^Error: Old ones already exists here\.$/)
+  await assert.rejects(resolveFolder('Beats/Old ones/twins Project/', mac), /twins Project already exists here/)
+  await assert.rejects(resolveFolder('Beats/Old ones/twins Project/Samples/New', mac), /twins Project already exists here/)
+  assert.equal(await resolveFolder('Beats/Brand new/', mac), path.join(mac, 'Beats/Brand new'))
+  for (const outside of ['..', '../elsewhere', '/tmp', '~', `${mac}-other`]) await assert.rejects(resolveFolder(outside, mac), /Pick a folder inside/)
   await assert.rejects(into('../elsewhere'), /Pick a folder inside/)
-  assert.equal(await resolveFolder(' '), mac)
+  assert.equal(await resolveFolder(' ', mac), mac)
 })
 
 test('a new name goes on the project and its set, but not on several sets', async () => {
   const dance = await project('dance')
-  const rename = (setId, name) => loadProject({ projectId: dance.id, setId, name }, quiet)
+  const rename = (setId, name) => loadProject(toMacBook(), { projectId: dance.id, setId, name }, quiet)
   const one = await rename(dance.sets.find((set) => set.name === 'dance').id, ' Money $& "x" ')
   assert.equal(one.folder, path.join(mac, 'Money $& "x" Project'))
   assert.equal(one.sets[0].file, path.join(one.folder, 'Money $& "x".als'))

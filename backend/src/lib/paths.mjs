@@ -20,5 +20,5 @@ export const onDrive = (relative) => path.join(config.driveFolder, relative)
 const AUDIO = new Set(['.wav', '.aif', '.aiff', '.aifc', '.mp3', '.flac', '.ogg', '.m4a', '.mp4', '.w64', '.rx2'])
 export const isAudio = (name) => AUDIO.has(path.extname(name).toLowerCase())
 
-// macOS and exFAT leftovers that aren't real files.
-export const isJunk = (name) => name === '.DS_Store' || name.startsWith('._')
+// macOS and exFAT leftovers, and copies this app didn't get to finish.
+export const isJunk = (name) => name === '.DS_Store' || name.startsWith('._') || name.startsWith('.loading-') || name.startsWith('.sending-')

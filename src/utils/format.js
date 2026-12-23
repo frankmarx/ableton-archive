@@ -13,3 +13,7 @@ export const formatDate = (when) =>
 
 // "1 set", "4 sets"
 export const count = (number, word) => `${number.toLocaleString('en-US')} ${word}${number === 1 ? '' : 's'}`
+
+// "Dec 14, 2026, 3:05 PM", for telling two saves apart
+export const formatDateTime = (when) =>
+  new Date(when).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })

@@ -1,15 +1,21 @@
 import fs from 'node:fs/promises'
 
 // The same report the app shows, saved in the project as a text file.
-export async function writeReport(file, result) {
+export async function writeReport(file, way, result) {
+  const sending = way.id === 'send'
+  const place = sending ? 'Mac' : 'drive'
   const lines = [
-    `${result.name}, loaded ${new Date().toLocaleString('en-US')}`,
-    `From the drive: ${result.from}`,
+    `${result.name}, ${sending ? 'sent to the drive' : 'loaded'} ${new Date().toLocaleString('en-US')}`,
+    // lib/notes.mjs reads these back, so keep the wording the same there.
+    `From the ${place}: ${result.from}`,
+    ...(sending && result.onlySet ? [`Only this set: ${result.onlySet}`] : []),
+    ...(sending && result.newName ? [`New name: ${result.newName}`] : []),
+    ...(result.origin ? [`Cloned from: ${result.origin.folder}`, `Original archived: ${result.origin.archived ? 'yes' : 'no'}`] : []),
     '',
-    `Sets: ${result.sets.map((set) => (set.name === set.original ? set.name : `${set.name} (${set.original} on the drive)`)).join(', ')}`,
+    `Sets: ${result.sets.map((set) => (set.name === set.original ? set.name : `${set.name} (${set.original} on the ${place})`)).join(', ')}`,
     `Samples: ${result.samples} (${result.added} brought in from outside the project)`,
     `Old takes cleared from this copy: ${result.takesLeftOut}`,
-    `Unused audio left on the drive: ${result.leftOut.files} files`,
+    `Unused audio left on the ${place}: ${result.leftOut.files} files`,
   ]
   if (result.missing.length) {
     lines.push('', 'MISSING')

@@ -1,7 +1,7 @@
 # Ableton Archive
 
-Browse the Ableton projects on a hard drive and load any of them onto the
-MacBook, ready to open. Runs only on this Mac and works
+Browse the Ableton projects on a hard drive, load any of them onto the
+MacBook ready to open, and send them back to a clean folder on the drive. Runs only on this Mac and works
 offline.
 
 ## Run it
@@ -42,7 +42,7 @@ project folder. For each set:
   the others go in `Samples/Needs Review` with `ALT` in the name.
 - Loading only reads the drive. A second load makes a new "(2)" folder
   instead of replacing the first.
-- Changes made on the Mac are **not** copied back to the drive.
+- Changes made on the Mac stay there until you send them (see below).
 - Plugins, Ableton Packs and Kontakt libraries aren't copied.
 
 ### Before you delete a backup
@@ -57,6 +57,26 @@ it linked is there, but it can't tell whether the song sounds right.
 
 Until every set passes, keep the original and its backups.
 
+## On My Mac
+
+The other view lists the projects in the Mac's projects folder, where each was
+cloned from, and whether that original is archived.
+
+First pick a **clean folder**: a new folder on the drive, away from your old
+projects. **Send to Harddrive** puts a cleaned copy there and nowhere else, with
+the same window as loading. The copy's report is `Sent to drive.txt`.
+
+Each project then says if it's backed up. If the Mac's version has changed, its
+page lists what's different (sets, tempo, tracks, plugins, samples) and
+**Update the drive's version** sends the new one. The version it replaces moves
+to `Older versions` in the clean folder. The app never deletes those, so clear
+them out yourself when you need the space.
+
+- Old takes and unused audio aren't sent. The app warns you first, since
+  anything recorded on the Mac may be nowhere else.
+- The clean folder never shows up in the drive's list. To get a project back,
+  copy its folder to the Mac in Finder.
+
 ## Archiving
 
 **Archive**, on a project's page or after a load, hides a project from the
@@ -67,7 +87,7 @@ from the drive, though, they'd need those samples found again.
 
 ## Settings
 
-The drive folder can be changed in the app. Everything else is in
+The drive and clean folders are picked in the app. Everything else is in
 `backend/src/config/config.mjs`: port, destination folder, and how much
 space to keep free (5 GB).
 
@@ -85,7 +105,8 @@ npm run lint
 | `backend/src/sync/setXml.mjs` | How an `.als` file is laid out (Live 9-11) |
 | `backend/src/load/` | Finding samples, planning, copying, relinking, the report |
 | `backend/src/routes/` | The API, kept thin |
-| `src/components/projects/`, `load/` | The list, and the load modal |
+| `backend/src/send/` | The clean folder, and comparing it with the Mac |
+| `src/components/projects/`, `load/`, `mac/` | The lists, the load and send modal, the comparison |
 | `data/` | The saved list and settings (not in git; safe to delete) |
 
 Code style, and the rules that keep the drive safe, are in `CLAUDE.md`. How

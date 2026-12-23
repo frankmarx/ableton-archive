@@ -1,0 +1,48 @@
+/* PlaceTabs.jsx: the current view is underlined, level with the header's edge. */
+
+.place-tabs {
+  display: flex;
+  align-self: stretch;
+  gap: 20px;
+  margin-right: auto;
+  margin-left: 12px;
+}
+
+.place-tabs__tab {
+  padding: 2px 0 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--color-muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.place-tabs__tab:hover {
+  color: var(--color-text);
+}
+
+.place-tabs__tab[aria-current] {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.place-tabs__short {
+  display: none;
+}
+
+@media (max-width: 759px) {
+  .place-tabs {
+    gap: 16px;
+    margin-left: 0;
+  }
+
+  .place-tabs__long {
+    display: none;
+  }
+
+  .place-tabs__short {
+    display: inline;
+  }
+}

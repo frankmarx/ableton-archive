@@ -4,13 +4,18 @@ import LoadProjectButton from './LoadProjectButton.jsx'
 import PathBar from './PathBar.jsx'
 import ProjectBadges from './ProjectBadges.jsx'
 import SetCard from './SetCard.jsx'
+import { useDirection } from '../../hooks/useDirection.js'
 import { nestedIn } from '../../utils/directories.js'
 import { count, fileSize } from '../../utils/format.js'
 import './ProjectView.css'
 
-// One project's page: its path, buttons for the whole project, then every set in it as a card, then any
-// projects nested inside its folder.
-function ProjectView({ project, projects, root, back, onBack, onOpenFolder, onOpenProject, onLoad, onArchive }) {
+// One project's page: its path, buttons for the whole project, then every set
+// in it as a card, then any projects nested inside its folder.
+//   facts      more about the project, under its size
+//   children   shown above the sets
+//   onArchive  only for the drive's projects
+function ProjectView({ project, projects, root, back, onBack, onOpenFolder, onOpenProject, onLoad, onArchive, facts, children }) {
+  const { here } = useDirection()
   const nested = nestedIn(projects, project)
 
   return (
@@ -25,13 +30,15 @@ function ProjectView({ project, projects, root, back, onBack, onOpenFolder, onOp
         </div>
         <PathBar root={root} path={project.folder} onOpen={onOpenFolder} />
         <p className="project-view__facts">
-          {count(project.sets.length, 'set')}, {fileSize(project.size)} on the drive
+          {count(project.sets.length, 'set')}, {fileSize(project.size)} {here}
         </p>
+        {facts}
         <div className="project-view__actions">
           <LoadProjectButton project={project} onLoad={onLoad} />
-          <ArchiveButton project={project} onArchive={onArchive} />
+          {onArchive && <ArchiveButton project={project} onArchive={onArchive} />}
         </div>
       </div>
+      {children}
       <ul className="card-grid">
         {project.sets.map((set) => (
           <li key={set.id}>

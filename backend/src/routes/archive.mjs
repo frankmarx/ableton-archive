@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import config, { saveDriveFolder } from '../config/config.mjs'
+import config, { saveSettings } from '../config/config.mjs'
 import { isArchived } from '../lib/archivedName.mjs'
 import { httpError } from '../lib/httpError.mjs'
 import { currentJob, startJob } from '../lib/job.mjs'
@@ -8,10 +8,12 @@ import { freeSpace } from '../load/planLoad.mjs'
 import { markInstalled } from '../plugins/installedPlugins.mjs'
 import { findSets, getArchive } from '../sync/archive.mjs'
 import { setArchived } from '../sync/setArchived.mjs'
+import { readMac } from '../sync/readMac.mjs'
 import { driveConnected, syncDrive } from '../sync/syncDrive.mjs'
+import { setCleanFolder } from '../send/cleanFolder.mjs'
+import { forList } from './shared.mjs'
 
-// GET /api/archive: the project list and the drive's state. Samples stay on
-// this side; the list only needs counts.
+// GET /api/archive: the project list and the drive's state.
 export async function listArchive() {
   const archive = await getArchive()
   const current = archive?.driveFolder === config.driveFolder ? archive : null
@@ -19,26 +21,19 @@ export async function listArchive() {
     driveFolder: config.driveFolder,
     macFolder: config.macFolder,
     connected: await driveConnected(),
-    free: await freeSpace(),
+    free: await freeSpace(config.macFolder),
     syncedAt: current?.syncedAt ?? null,
     unreadable: current?.unreadable.length ?? 0,
-    projects: (current?.projects ?? []).map((project) => ({
-      ...project,
-      archived: isArchived(project.folder),
-      sets: project.sets.map(({ samples: _samples, plugins, unreadable, ...set }) => ({
-        ...set,
-        broken: Boolean(unreadable),
-        plugins: plugins.map((plugin) => plugin.name),
-      })),
-    })),
+    projects: (current?.projects ?? []).map((project) => ({ ...forList(project), archived: isArchived(project.folder) })),
     job: currentJob(),
   }
 }
 
-// GET /api/plugins?project=&set=
+// GET /api/plugins?project=&set=&on= (on=mac for a project on the Mac)
 export async function setPlugins({ query }) {
-  const { sets } = findSets(await getArchive(), query.get('project'), query.get('set'))
-  if (!sets?.length) throw httpError(404, "That set isn't in the list anymore. Sync the drive again.")
+  const list = query.get('on') === 'mac' ? await readMac() : await getArchive()
+  const { sets } = findSets(list, query.get('project'), query.get('set'))
+  if (!sets?.length) throw httpError(404, "That set isn't in the list anymore. Sync the drive or reload the page.")
   return { plugins: await markInstalled(sets[0].plugins) }
 }
 
@@ -53,12 +48,16 @@ export async function changeArchived({ body }) {
   return { ok: true }
 }
 
-// PUT /api/settings { driveFolder }
-export async function changeDriveFolder({ body }) {
+// PUT /api/settings { driveFolder } or { cleanFolder }
+export async function changeSettings({ body }) {
+  if (currentJob()?.status === 'running') throw httpError(409, 'Wait for the current sync or copy to finish first.')
+  if (body.cleanFolder !== undefined) {
+    await setCleanFolder(body.cleanFolder)
+    return { cleanFolder: config.cleanFolder }
+  }
   const folder = path.resolve(String(body.driveFolder ?? '').trim())
   const stat = await fs.stat(folder).catch(() => null)
   if (!stat?.isDirectory()) throw httpError(400, `Can't find ${folder}. Check that the drive is plugged in and the path is right.`)
-  if (currentJob()?.status === 'running') throw httpError(409, 'Wait for the current sync or load to finish first.')
-  saveDriveFolder(folder)
+  saveSettings({ driveFolder: folder })
   return { driveFolder: folder }
 }

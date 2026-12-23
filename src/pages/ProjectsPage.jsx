@@ -1,35 +1,32 @@
 import { useState } from 'react'
 import AppHeader from '../components/layout/AppHeader.jsx'
 import BrowseView from '../components/projects/BrowseView.jsx'
-import DriveFolder from '../components/projects/DriveFolder.jsx'
 import DriveNotices from '../components/projects/DriveNotices.jsx'
 import DriveStatus from '../components/projects/DriveStatus.jsx'
+import FolderSetting from '../components/projects/FolderSetting.jsx'
 import Loading from '../components/layout/Loading.jsx'
 import LoadModal from '../components/load/LoadModal.jsx'
 import Notice from '../components/layout/Notice.jsx'
+import PlaceTabs from '../components/layout/PlaceTabs.jsx'
 import ProgressBar from '../components/layout/ProgressBar.jsx'
 import ProjectView from '../components/projects/ProjectView.jsx'
 import { useArchive } from '../hooks/useArchive.js'
-import { usePlace } from '../hooks/usePlace.js'
-import { useSavedChoice } from '../hooks/useSavedChoice.js'
+import { useBrowseOptions } from '../hooks/useBrowseOptions.js'
 import { useSync } from '../hooks/useSync.js'
-import { setArchived } from '../services/archive.js'
+import { getArchive, saveDriveFolder, setArchived } from '../services/archive.js'
 import { landing, parentOf } from '../utils/directories.js'
 import { count, formatDate } from '../utils/format.js'
 import './ProjectsPage.css'
 
 const NONE = []
 
-// The whole app: browsing the drive, one project's page, and the modal that
-// loads a set or a whole project.
-function ProjectsPage() {
-  const { archive, error, refresh } = useArchive()
+// The drive: browsing it, one project's page, and the modal that loads a set
+// or a whole project.
+function ProjectsPage({ place }) {
+  const { archive, error, refresh } = useArchive(getArchive)
   const { job, running, error: syncError, sync } = useSync(archive?.job, refresh)
-  const { folder, projectId, openFolder, openProject } = usePlace()
-  const [view, setView] = useSavedChoice('view', ['directories', 'all'])
-  const [layout, setLayout] = useSavedChoice('layout', ['cards', 'rows'])
-  const [search, setSearch] = useState('')
-  const [sort, setSort] = useState('newest')
+  const { where, folder, projectId, openFolder, openProject, openPlace } = place
+  const options = useBrowseOptions()
   const [choice, setChoice] = useState(null)
   const [wantArchived, setWantArchived] = useState(false)
 
@@ -57,29 +54,24 @@ function ProjectsPage() {
 
   // A folder link always means the directory view, starting fresh.
   function goToFolder(path) {
-    setView('directories')
-    setSearch('')
+    options.onView('directories')
+    options.onSearch('')
     openFolder(path)
   }
 
   function switchList() {
     setWantArchived(!showArchived)
-    setSearch('')
+    options.onSearch('')
     openFolder('')
   }
 
-  const options = {
-    search,
-    onSearch: setSearch,
-    sort,
-    onSort: setSort,
-    view,
-    onView: setView,
-    layout,
-    onLayout: setLayout,
+  async function changeDriveFolder(path) {
+    await saveDriveFolder(path)
+    await refresh()
   }
+
   // The project's directory, unless it's the top one or you came from All.
-  const home = project && view === 'directories' ? parentOf(project.folder) : ''
+  const home = project && options.view === 'directories' ? parentOf(project.folder) : ''
   const isTop = home === landing(projects, '')
   const goBack = () => {
     setWantArchived(showArchived)
@@ -96,6 +88,7 @@ function ProjectsPage() {
   return (
     <>
       <AppHeader>
+        <PlaceTabs where={where} onOpen={openPlace} />
         <DriveStatus connected={archive.connected} syncing={running} onSync={sync} />
       </AppHeader>
       <main className="container projects-page">
@@ -112,7 +105,7 @@ function ProjectsPage() {
                 )}
               </p>
             )}
-            <DriveFolder folder={archive.driveFolder} onChanged={refresh} />
+            <FolderSetting label="Drive folder" folder={archive.driveFolder} onSave={changeDriveFolder} />
           </div>
         )}
         {running && <ProgressBar {...job} />}

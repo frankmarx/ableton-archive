@@ -1,18 +1,23 @@
 import config from './config/config.mjs'
-import { changeArchived, changeDriveFolder, listArchive, setPlugins, startSync } from './routes/archive.mjs'
+import { changeArchived, changeSettings, listArchive, setPlugins, startSync } from './routes/archive.mjs'
+import { checkSend, compare, listMac, startSend } from './routes/mac.mjs'
 import { checkLoad, getFolders, getJob, openFile, playAudio, startLoad } from './routes/load.mjs'
 
 const ROUTES = {
   'GET /api/archive': listArchive,
+  'GET /api/mac': listMac,
   'GET /api/plugins': setPlugins,
   'GET /api/job': getJob,
   'GET /api/folders': getFolders,
   'GET /api/audio': playAudio,
   'POST /api/sync': startSync,
   'POST /api/archived': changeArchived,
-  'PUT /api/settings': changeDriveFolder,
+  'PUT /api/settings': changeSettings,
   'POST /api/check': checkLoad,
   'POST /api/load': startLoad,
+  'POST /api/send/check': checkSend,
+  'POST /api/send': startSend,
+  'POST /api/compare': compare,
   'POST /api/open': openFile,
 }
 

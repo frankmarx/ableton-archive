@@ -2,10 +2,9 @@
 
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import config from '../config/config.mjs'
 import { isArchived, unmarked } from '../lib/archivedName.mjs'
 import { abletonCrc, contentHash } from '../lib/fingerprint.mjs'
-import { isInside, nameKey, onDrive, toLocal } from '../lib/paths.mjs'
+import { isInside, nameKey, toLocal } from '../lib/paths.mjs'
 
 // How many folders two paths share, counting back from the file. Two
 // "Kick 1.wav" files are told apart by which one's folders look right.
@@ -18,8 +17,12 @@ function sharedEnding(a, b) {
 
 const sizeFits = (sample, size) => !sample.size || sample.size === size
 
-// files: archive.audio, [path on the drive, size] pairs.
-export function createFinder({ audio }) {
+// audio: every audio file under `root` as [path in it, size] pairs. `root` is
+// the drive for a load, and the Mac's projects folder for a send.
+export function createFinder({ audio }, root) {
+  const full = (relative) => path.join(root, relative)
+  const inRoot = ({ path: file, size }) => ({ source: full(file), label: file, size })
+
   const byPath = new Map()
   // Where files were before their project was archived. Sets still use those.
   const byOldPath = new Map()
@@ -34,7 +37,7 @@ export function createFinder({ audio }) {
 
   const at = (file) => byPath.get(nameKey(file)) ?? byOldPath.get(nameKey(unmarked(file))) ?? byPath.get(nameKey(unmarked(file)))
 
-  // Exactly where the set says, on the drive.
+  // Exactly where the set says, under root.
   function atSavedPlace(projectFolder, sample) {
     if (sample.relative && (sample.relativeType === 1 || sample.relativeType === 3)) {
       const hit = at(path.posix.join(projectFolder, sample.relative))
@@ -42,8 +45,8 @@ export function createFinder({ audio }) {
       if (hit && sizeFits(sample, hit.size)) return hit
     }
     const local = sample.path && toLocal(sample.path)
-    if (local && isInside(config.driveFolder, local)) {
-      const hit = at(path.relative(config.driveFolder, local))
+    if (local && isInside(root, local)) {
+      const hit = at(path.relative(root, local))
       if (hit && sizeFits(sample, hit.size)) return hit
     }
     return null
@@ -72,10 +75,10 @@ export function createFinder({ audio }) {
   //   { status: 'missing', possible }              possible: same name, other size
   async function find(projectFolder, sample) {
     const saved = atSavedPlace(projectFolder, sample)
-    if (saved) return { status: 'found', inside: Boolean(saved.inside), file: driveFile(saved) }
+    if (saved) return { status: 'found', inside: Boolean(saved.inside), file: inRoot(saved) }
 
-    const onMac = await stillOnMac(sample)
-    if (onMac) return { status: 'found', inside: false, file: onMac }
+    const elsewhere = await outside(sample)
+    if (elsewhere) return { status: 'found', inside: false, file: elsewhere }
 
     const named = sameName(sample)
     const sized = closest(sample, named.filter((file) => sizeFits(sample, file.size)))
@@ -86,38 +89,38 @@ export function createFinder({ audio }) {
     let confirmed = false
     if (sample.crc) {
       const matching = []
-      for (const file of sized) if ((await abletonCrc(onDrive(file.path))) === sample.crc) matching.push(file)
+      for (const file of sized) if ((await abletonCrc(full(file.path))) === sample.crc) matching.push(file)
       if (matching.length) {
         candidates = matching
         confirmed = true
       }
     }
-    const [best, ...others] = await dropCopies(candidates)
+    const [best, ...others] = await dropCopies(candidates, full)
     if (others.length) {
-      return { status: 'review', reason: 'different', file: driveFile(best), others: others.slice(0, 4).map(driveFile) }
+      return { status: 'review', reason: 'different', file: inRoot(best), others: others.slice(0, 4).map(inRoot) }
     }
     // One candidate, but nothing proves it's the same recording.
     if (!confirmed && (sample.crc || !sample.size)) {
-      return { status: 'review', reason: 'unsure', file: driveFile(best), others: [] }
+      return { status: 'review', reason: 'unsure', file: inRoot(best), others: [] }
     }
-    return { status: 'found', inside: false, file: driveFile(best) }
+    return { status: 'found', inside: false, file: inRoot(best) }
   }
 
-  return { quick, find }
+  const outside = (sample) => stillThere(sample, root)
+
+  return { quick, find, outside }
 }
 
-const driveFile = ({ path: file, size }) => ({ source: onDrive(file), label: file, size, where: 'drive' })
-
-// The exact file the set last used, if it's still on this Mac.
-async function stillOnMac(sample) {
+// The exact file the set last used, if it's outside root and still there.
+async function stillThere(sample, root) {
   if (!sample.path) return null
   const local = toLocal(sample.path)
-  if (isInside(config.driveFolder, local)) return null
+  if (isInside(root, local)) return null
   try {
     const stat = await fs.stat(local)
     if (!stat.isFile() || !sizeFits(sample, stat.size)) return null
     if (sample.crc && (await abletonCrc(local)) !== sample.crc) return null
-    return { source: local, label: sample.path, size: stat.size, where: 'mac' }
+    return { source: local, label: sample.path, size: stat.size }
   } catch {
     return null
   }
@@ -125,12 +128,12 @@ async function stillOnMac(sample) {
 
 // Keeps one of each distinct recording, in order. Plain copies of the same
 // file in two folders aren't a choice worth asking about.
-async function dropCopies(files) {
+async function dropCopies(files, full) {
   if (files.length < 2) return files
   const seen = new Set()
   const distinct = []
   for (const file of files) {
-    const hash = await contentHash(onDrive(file.path))
+    const hash = await contentHash(full(file.path))
     if (seen.has(hash)) continue
     seen.add(hash)
     distinct.push(file)

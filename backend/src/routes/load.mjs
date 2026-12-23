@@ -5,43 +5,33 @@ import config from '../config/config.mjs'
 import { previewAudio } from '../audio/previewAudio.mjs'
 import { httpError } from '../lib/httpError.mjs'
 import { currentJob, startJob } from '../lib/job.mjs'
+import { isInside } from '../lib/paths.mjs'
 import { cleanName, listFolders, resolveFolder } from '../load/destination.mjs'
 import { loadProject } from '../load/loadProject.mjs'
-import { inMacFolder, planLoad } from '../load/planLoad.mjs'
-import { markInstalled } from '../plugins/installedPlugins.mjs'
-
-const choice = (body) => ({ projectId: String(body.projectId ?? ''), setId: body.setId ? String(body.setId) : '' })
+import { toMacBook } from '../load/directions.mjs'
+import { inCopies } from '../load/planLoad.mjs'
+import { cleanFolderReady, OLDER } from '../send/cleanFolder.mjs'
+import { choice, describePlan } from './shared.mjs'
 
 // POST /api/check { projectId, setId }: what a load would do.
 export async function checkLoad({ body }) {
-  const plan = await planLoad(choice(body))
-  return {
-    folderName: plan.folderName,
-    size: plan.size,
-    free: plan.free,
-    fits: plan.free - plan.size >= config.keepFreeBytes,
-    samples: plan.linked,
-    added: plan.added,
-    missing: plan.missing,
-    review: plan.review,
-    takesLeftOut: plan.takesLeftOut,
-    leftOut: plan.leftOut,
-    plugins: await markInstalled(plan.plugins),
-  }
+  return describePlan(toMacBook(), choice(body))
 }
 
-// GET /api/folders: where a load can go.
-export async function getFolders() {
-  return { root: config.macFolder, folders: await listFolders() }
+// GET /api/folders?for=: where a load can go, or with for=send, a send.
+export async function getFolders({ query }) {
+  if (query.get('for') !== 'send') return { root: config.macFolder, folders: await listFolders(config.macFolder) }
+  const folders = (await cleanFolderReady()) ? await listFolders(config.cleanFolder) : []
+  return { root: config.cleanFolder, folders: folders.filter((entry) => !isInside(OLDER, entry.path)) }
 }
 
 // POST /api/load { projectId, setId, into, name }: into = a folder inside
 // the main one, name = a new name for the copy. Both can be empty.
 export async function startLoad({ body }) {
   const into = String(body.into ?? '')
-  await resolveFolder(into)
+  await resolveFolder(into, config.macFolder)
   const name = cleanName(String(body.name ?? ''))
-  return { job: startJob('load', (progress) => loadProject({ ...choice(body), into, name }, progress)) }
+  return { job: startJob('load', (progress) => loadProject(toMacBook(), { ...choice(body), into, name }, progress)) }
 }
 
 // GET /api/job
@@ -51,7 +41,7 @@ export async function getJob() {
 
 async function loadedFile(target) {
   const real = await fs.realpath(String(target ?? '')).catch(() => null)
-  if (!real || !inMacFolder(real)) throw httpError(404, "That file isn't in your loaded projects.")
+  if (!real || !inCopies(real)) throw httpError(404, "That file isn't in your projects.")
   return real
 }
 

@@ -6,28 +6,30 @@ import path from 'node:path'
 import config from '../config/config.mjs'
 import { unmarked } from '../lib/archivedName.mjs'
 import { httpError } from '../lib/httpError.mjs'
-import { isAudio, isInside, isJunk, nameKey, onDrive } from '../lib/paths.mjs'
-import { findSets, getArchive } from '../sync/archive.mjs'
-import { driveConnected } from '../sync/syncDrive.mjs'
+import { isNote } from '../lib/notes.mjs'
+import { isAudio, isInside, isJunk, nameKey } from '../lib/paths.mjs'
+import { findSets } from '../sync/archive.mjs'
 import { createFinder } from './findSample.mjs'
 
 export const sampleKey = (sample) => `${sample.path}|${sample.relative}`
 
-// One set or the whole project, by id. setId empty = every set. `folder` is
+// One set or the whole project, by id, going one way (see directions.mjs).
+// setId empty = every set. `folder` is
 // where the new project folder goes, and `name` renames it. A set loaded by
 // itself gets the new name too; several keep their own.
-export async function planLoad({ projectId, setId, folder = config.macFolder, name = '' }) {
-  const archive = await getArchive()
+export async function planLoad(way, { projectId, setId, folder = way.to, name = '' }) {
+  const archive = await way.list()
+  const source = (relative) => path.join(way.from, relative)
   const { project, sets } = findSets(archive, projectId, setId)
-  if (!project || !sets.length) throw httpError(404, "That project isn't in the list anymore. Sync the drive again.")
-  if (!(await driveConnected())) throw httpError(409, 'Plug the drive in to load a project.')
+  if (!project || !sets.length) throw httpError(404, way.gone)
+  await way.ready()
   const broken = sets.find((set) => set.unreadable)
-  if (broken) throw httpError(422, `${broken.name} can't be read, so it can't be loaded.`)
+  if (broken) throw httpError(422, `${broken.name} can't be read, so it can't be copied.`)
 
-  const finder = createFinder(archive)
+  const finder = createFinder(archive, way.from)
   const targets = createTargets()
   const plan = { files: [], links: new Map(), missing: new Map(), review: new Map(), takes: new Set() }
-  const others = await otherFiles(project, archive)
+  const others = await otherFiles(project, archive, source)
   // Everything in the project keeps its place, so added files work around it.
   for (const file of others) targets.reserve(file.to)
 
@@ -72,7 +74,7 @@ export async function planLoad({ projectId, setId, folder = config.macFolder, na
     const to = path.posix.relative(project.folder, set.path)
     const renamed = name && sets.length === 1
     return {
-      source: onDrive(set.path),
+      source: source(set.path),
       to: renamed ? path.posix.join(path.posix.dirname(to), `${name}.als`) : to,
       name: renamed ? name : set.name,
       size: set.size,
@@ -86,7 +88,7 @@ export async function planLoad({ projectId, setId, folder = config.macFolder, na
   const heard = new Set(plan.links.keys())
   for (const key of plan.missing.keys()) heard.add(key)
   const takes = [...plan.takes].filter((key) => !heard.has(key))
-  const leftOut = unusedAudio(project, archive, samples)
+  const leftOut = unusedAudio(project, archive, samples, source)
 
   return {
     project,
@@ -97,7 +99,7 @@ export async function planLoad({ projectId, setId, folder = config.macFolder, na
     linked: new Set(plan.links.values()).size,
     folderName: await freeFolderName(folder, name ? `${name} Project` : ownFolder),
     size,
-    free: await freeSpace(),
+    free: await freeSpace(way.to),
     missing: [...plan.missing.values()],
     review: [...plan.review.values()],
     takesLeftOut: takes.length,
@@ -109,11 +111,11 @@ export async function planLoad({ projectId, setId, folder = config.macFolder, na
 
 // The project's own audio that no chosen set plays: old takes, clips that
 // were deleted, and samples only another set uses.
-function unusedAudio(project, archive, samples) {
+function unusedAudio(project, archive, samples, source) {
   const copied = new Set(samples.map((file) => file.source))
   const nested = archive.projects.map((entry) => entry.folder).filter((folder) => folder !== project.folder && isInside(project.folder, folder))
   const unused = archive.audio.filter(
-    ([file]) => isInside(project.folder, file) && !copied.has(onDrive(file)) && !nested.some((folder) => isInside(folder, file)),
+    ([file]) => isInside(project.folder, file) && !copied.has(source(file)) && !nested.some((folder) => isInside(folder, file)),
   )
   return { files: unused.length, size: unused.reduce((sum, [, size]) => sum + size, 0) }
 }
@@ -155,21 +157,21 @@ function createTargets() {
 // What else is in the project folder. Audio is only listed so nothing else
 // takes its name; small extras like presets and MIDI clips (`extra`) come
 // along. Older saves, other sets and nested projects stay behind.
-async function otherFiles(project, archive) {
+async function otherFiles(project, archive, source) {
   const nested = new Set(archive.projects.map((entry) => entry.folder).filter((folder) => folder !== project.folder))
   const files = []
   async function look(folder) {
-    for (const entry of await fs.readdir(onDrive(folder), { withFileTypes: true })) {
+    for (const entry of await fs.readdir(source(folder), { withFileTypes: true })) {
       const relative = `${folder}/${entry.name}`
-      if (isJunk(entry.name) || entry.name === 'Backup' || nested.has(relative)) continue
+      if (isJunk(entry.name) || isNote(entry.name) || entry.name === 'Backup' || nested.has(relative)) continue
       if (entry.isDirectory()) {
         await look(relative)
       } else if (entry.isFile()) {
         const lower = entry.name.toLowerCase()
         if (lower.endsWith('.als') || lower.endsWith('.asd')) continue
         const extra = !isAudio(entry.name) && !/\.(mov|avi|mkv|mpg|zip)$/.test(lower) && !entry.name.startsWith('Icon')
-        const size = extra ? (await fs.stat(onDrive(relative))).size : 0
-        files.push({ source: onDrive(relative), to: path.posix.relative(project.folder, relative), size, extra })
+        const size = extra ? (await fs.stat(source(relative))).size : 0
+        files.push({ source: source(relative), to: path.posix.relative(project.folder, relative), size, extra })
       }
     }
   }
@@ -177,9 +179,9 @@ async function otherFiles(project, archive) {
   return files
 }
 
-export async function freeSpace() {
+export async function freeSpace(place) {
   // The folder may not exist yet; ask about the nearest one that does.
-  for (let folder = config.macFolder; ; folder = path.dirname(folder)) {
+  for (let folder = place; ; folder = path.dirname(folder)) {
     try {
       const { bavail, bsize } = await fs.statfs(folder)
       return bavail * bsize
@@ -209,5 +211,6 @@ function mergePlugins(sets) {
   return [...merged.values()].sort((a, b) => a.name.localeCompare(b.name))
 }
 
-// Only paths inside the destination may be opened or played.
-export const inMacFolder = (target) => isInside(path.resolve(config.macFolder), path.resolve(target))
+// Only copies the app made may be opened or played.
+export const inCopies = (target) =>
+  [config.macFolder, config.cleanFolder].some((folder) => folder && isInside(path.resolve(folder), path.resolve(target)))

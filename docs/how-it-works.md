@@ -80,9 +80,11 @@ whether that original is archived.
 | Label | What it means |
 | --- | --- |
 | **Backed up** | The clean folder has these sets, with the same save dates |
-| **Changed since backup** | A set was saved, added or removed since |
-| **Partly backed up** | Only some of its sets were sent |
-| **Not backed up** | It isn't in the clean folder |
+| **Out of date** | A set was saved, added or removed since |
+| **Not backed up** | It isn't in the clean folder, or only some of its sets are |
+
+Cards only show this label. A project's page has the rest: how many sets are
+inside, whether only some were sent, and whether the original is archived.
 
 Only the clean folder is checked, never your old projects. With the drive
 unplugged, there are no labels.
@@ -99,6 +101,26 @@ loading. It sends what you last saved in Live, so save first. The report is
 **Old takes and unused audio aren't sent.** If you recorded them on the Mac,
 they may be nowhere else. The window warns you first. Keep the project on the
 Mac if you still want them.
+
+### Run full backup
+
+Sends every project that's out of date or not backed up, one after another. The
+button is there whenever at least one needs it. Before anything is copied, the
+window shows the total size, the space left on the drive, which projects are
+going, and any missing samples or takes that stay behind.
+
+- **New copies** all go in one folder, which you pick. It's the clean folder
+  itself unless you choose or type another inside it.
+- **Out of date copies** are updated where they already are, and the versions
+  they replace go to `Older versions`. If you pick a different folder, they
+  don't move there.
+- **A newer save on the drive** is skipped and listed, so an old version never
+  goes over a new one. Compare the two on the project's page and decide there.
+- **If one project fails,** the rest still go. The report says which and why.
+- **To stop,** press **Stop after this project**. If you unplug the drive, the
+  backup ends there. Run it again to do what's left.
+
+It won't start if it would leave less space than `keepFreeGB`.
 
 ### When it's in both places
 

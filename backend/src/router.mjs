@@ -1,7 +1,7 @@
 import config from './config/config.mjs'
 import { changeArchived, changeSettings, listArchive, setPlugins, startSync } from './routes/archive.mjs'
-import { checkSend, compare, listMac, startSend } from './routes/mac.mjs'
-import { checkLoad, getFolders, getJob, openFile, playAudio, startLoad } from './routes/load.mjs'
+import { checkFullBackup, checkSend, compare, listMac, startBackup, startSend } from './routes/mac.mjs'
+import { checkLoad, getFolders, getJob, openFile, playAudio, requestStop, startLoad } from './routes/load.mjs'
 
 const ROUTES = {
   'GET /api/archive': listArchive,
@@ -18,6 +18,9 @@ const ROUTES = {
   'POST /api/send/check': checkSend,
   'POST /api/send': startSend,
   'POST /api/compare': compare,
+  'POST /api/backup/check': checkFullBackup,
+  'POST /api/backup': startBackup,
+  'POST /api/job/stop': requestStop,
   'POST /api/open': openFile,
 }
 

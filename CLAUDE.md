@@ -69,6 +69,11 @@ opened again and checked before it gets its real name.
 everything that differs. The Mac's projects come from `readMac`, which reads
 them fresh each time.
 
+**Full backup:** `fullBackup.mjs` sends each project `backupState.mjs` says needs
+it, with the same code as a single send. New copies go in one folder, and old
+ones are updated in place. It never updates a copy with a later save than the
+Mac's: those are listed for the user to decide.
+
 **Backed up or not:** `copies.mjs` matches projects on the Mac to copies in the
 clean folder, from the `From the Mac:` line in `Sent to drive.txt`, or by folder
 name if that project has moved. The labels in the list only compare the dates
@@ -77,7 +82,7 @@ compares that with what's on the drive, so it also catches a changed sample.
 Only the clean folder is ever compared, and a sync leaves it out: it belongs to
 On My Mac alone.
 
-**Jobs:** a sync, load or send runs one at a time (`lib/job.mjs`) and the front end
+**Jobs:** a sync, load, send or full backup runs one at a time (`lib/job.mjs`) and the front end
 polls `/api/job`.
 
 | Where | What |
@@ -111,6 +116,9 @@ polls `/api/job`.
 | `GET /api/mac` | Projects on the Mac, where each was cloned from, and its copies |
 | `POST /api/send/check`, `/api/send` | Like check and load, to the clean folder. `{projectId, copy}` updates a copy |
 | `POST /api/compare` `{projectId, copy}` | What an update would change |
+| `POST /api/backup/check` | What a full backup would send, and its size |
+| `POST /api/backup` `{into}` | Do it (job) |
+| `POST /api/job/stop` | Stop a full backup after the project it's on |
 | `GET /api/folders` | Folders a load can go in, or a send with `?for=send` |
 | `POST /api/archived` `{projectId, archived}` | Archive, or put back |
 | `GET /api/plugins` | A set's plugins, and which look installed |

@@ -5,9 +5,11 @@ import { currentJob, startJob } from '../lib/job.mjs'
 import { cleanName, resolveFolder } from '../load/destination.mjs'
 import { toDrive } from '../load/directions.mjs'
 import { loadProject } from '../load/loadProject.mjs'
+import { backupState } from '../send/backupState.mjs'
 import { compareCopy, updateChoice } from '../send/compareCopy.mjs'
 import { cleanFolderState, requireCleanFolder } from '../send/cleanFolder.mjs'
 import { matchCopies } from '../send/copies.mjs'
+import { backupFolder, checkBackup, runBackup } from '../send/fullBackup.mjs'
 import { findOrigin } from '../sync/origin.mjs'
 import { readMac } from '../sync/readMac.mjs'
 import { driveConnected } from '../sync/syncDrive.mjs'
@@ -34,6 +36,7 @@ export async function listMac() {
         origin: await findOrigin(await readOrigin(path.join(config.macFolder, project.folder))),
         // null = the drive isn't there to look.
         copies: connected ? copies.get(project.id) : null,
+        backup: connected ? backupState(project, copies.get(project.id)) : null,
       })),
     ),
     job: currentJob(),
@@ -61,4 +64,13 @@ export async function startSend({ body }) {
 // POST /api/compare { projectId, copy }: what an update would change.
 export async function compare({ body }) {
   return compareCopy(String(body.projectId ?? ''), String(body.copy ?? ''))
+}
+
+// POST /api/backup/check: what a full backup would send.
+export const checkFullBackup = () => checkBackup()
+
+// POST /api/backup { into }: into = the folder new copies go in.
+export async function startBackup({ body }) {
+  const into = await backupFolder(String(body.into ?? ''))
+  return { job: startJob('backup', (progress, stopping) => runBackup(into, progress, stopping)) }
 }

@@ -44,6 +44,13 @@ export const startSend = async (projectId, setId, into, name, copy) =>
 
 export const compareCopy = (projectId, copy, options) => callBackend('/compare', { ...options, method: 'POST', body: { projectId, copy } })
 
+// Sends every project that needs it. New copies all go in `into`.
+export const checkBackup = (options) => callBackend('/backup/check', { ...options, method: 'POST', body: {} })
+
+export const startBackup = async (into) => (await callBackend('/backup', { method: 'POST', body: { into } })).job
+
+export const stopJob = async () => (await callBackend('/job/stop', { method: 'POST', body: {} })).job
+
 export const openInAbleton = (file) => callBackend('/open', { method: 'POST', body: { file } })
 export const showInFinder = (file) => callBackend('/open', { method: 'POST', body: { file, reveal: true } })
 

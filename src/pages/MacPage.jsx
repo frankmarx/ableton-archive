@@ -3,6 +3,7 @@ import AppHeader from '../components/layout/AppHeader.jsx'
 import BrowseView from '../components/projects/BrowseView.jsx'
 import CopyComparison from '../components/mac/CopyComparison.jsx'
 import DriveStatus from '../components/projects/DriveStatus.jsx'
+import FullBackup from '../components/mac/FullBackup.jsx'
 import FolderSetting from '../components/projects/FolderSetting.jsx'
 import Loading from '../components/layout/Loading.jsx'
 import LoadModal from '../components/load/LoadModal.jsx'
@@ -14,7 +15,6 @@ import ProjectView from '../components/projects/ProjectView.jsx'
 import { useArchive } from '../hooks/useArchive.js'
 import { useBrowseOptions } from '../hooks/useBrowseOptions.js'
 import { getMac, saveCleanFolder, saveMacFolder } from '../services/archive.js'
-import { backupState } from '../utils/backup.js'
 import { landing, parentOf } from '../utils/directories.js'
 import { count } from '../utils/format.js'
 import './ProjectsPage.css'
@@ -26,6 +26,7 @@ function MacPage({ place }) {
   const { archive: mac, error, refresh } = useArchive(getMac)
   const options = useBrowseOptions()
   const [choice, setChoice] = useState(null)
+  const [backingUp, setBackingUp] = useState(false)
   const tabs = <PlaceTabs where={where} onOpen={openPlace} />
 
   if (!mac) {
@@ -48,7 +49,14 @@ function MacPage({ place }) {
   const { projects } = mac
   const project = projects.find((entry) => entry.id === projectId)
   const sets = projects.reduce((sum, entry) => sum + entry.sets.length, 0)
-  const waiting = projects.filter((entry) => !['done', null].includes(backupState(entry))).length
+  const waiting = projects.filter((entry) => !['done', null].includes(entry.backup)).length
+  // One that was running when the page was reloaded.
+  const runningBackup = mac.job?.type === 'backup' && mac.job.status === 'running' ? mac.job : null
+  // Keeps the window up for its report once the job isn't running anymore.
+  function backupDone() {
+    setBackingUp(true)
+    refresh()
+  }
   const send = (from, set) => setChoice({ project: from, set })
   const update = (from, copy) => setChoice({ project: from, set: from.sets.find((entry) => entry.id === copy.setId), copy })
 
@@ -80,6 +88,11 @@ function MacPage({ place }) {
               {count(projects.length, 'project')} with {count(sets, 'set')}.{' '}
               {mac.connected && projects.length > 0 && (waiting ? `${waiting} not fully backed up.` : 'All backed up.')}
             </p>
+            {mac.connected && waiting > 0 && (
+              <button type="button" className="btn btn-primary projects-page__action" onClick={() => setBackingUp(true)}>
+                Run full backup
+              </button>
+            )}
             <FolderSetting
               label="Clean folder on the drive"
               folder={mac.cleanFolder}
@@ -128,6 +141,7 @@ function MacPage({ place }) {
         )}
         {projects.length === 0 && <p className="projects-page__empty">There are no projects in {mac.macFolder} yet. Load one from the drive to start.</p>}
       </main>
+      {(backingUp || runningBackup) && <FullBackup started={runningBackup} onClose={() => setBackingUp(false)} onDone={backupDone} />}
       {choice && <LoadModal {...choice} onClose={() => setChoice(null)} onLoaded={refresh} />}
     </>
   )

@@ -4,7 +4,7 @@ import path from 'node:path'
 import config from '../config/config.mjs'
 import { previewAudio } from '../audio/previewAudio.mjs'
 import { httpError } from '../lib/httpError.mjs'
-import { currentJob, startJob } from '../lib/job.mjs'
+import { currentJob, startJob, stopJob } from '../lib/job.mjs'
 import { isInside } from '../lib/paths.mjs'
 import { cleanName, listFolders, resolveFolder } from '../load/destination.mjs'
 import { loadProject } from '../load/loadProject.mjs'
@@ -37,6 +37,11 @@ export async function startLoad({ body }) {
 // GET /api/job
 export async function getJob() {
   return { job: currentJob() }
+}
+
+// POST /api/job/stop: a full backup stops after the project it's on.
+export async function requestStop() {
+  return { job: stopJob() }
 }
 
 async function loadedFile(target) {

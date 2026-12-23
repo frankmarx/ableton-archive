@@ -54,9 +54,10 @@ function belongs(copy, project, macFolders) {
 }
 
 // Every project on the Mac with its copies:
-//   { folder, archived, setId, set, newName, changed }
+//   { folder, archived, setId, set, newName, changed, newer, modified }
 // setId is '' for the whole project. `changed` is a quick look at the dates
-// of the sets; compareCopy.mjs has the details.
+// of the sets; compareCopy.mjs has the details. `newer` means a set was saved
+// later on the drive than on the Mac.
 export async function matchCopies(projects) {
   const copies = await listCopies()
   const macFolders = new Set(projects.map((project) => nameKey(project.folder)))
@@ -72,7 +73,8 @@ export async function matchCopies(projects) {
       const wanted = only ? [only] : project.sets
       const renamed = copy.note.newName && wanted.length === 1
       const dates = new Map(copy.sets.map(([file, modified]) => [nameKey(renamed ? 'renamed' : file), modified]))
-      const same = (set) => sameDate(dates.get(renamed ? 'renamed' : nameKey(inProject(set))) ?? 0, set.modified)
+      const there = (set) => dates.get(renamed ? 'renamed' : nameKey(inProject(set))) ?? 0
+      const same = (set) => sameDate(there(set), set.modified)
       mine.push({
         folder: copy.folder,
         archived: isArchived(copy.folder),
@@ -80,6 +82,8 @@ export async function matchCopies(projects) {
         set: only ? only.name : '',
         newName: copy.note.newName,
         changed: copy.sets.length !== wanted.length || !wanted.every(same),
+        newer: wanted.some((set) => !same(set) && there(set) > set.modified),
+        modified: Math.max(0, ...dates.values()),
       })
     }
     matched.set(project.id, mine)

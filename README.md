@@ -22,6 +22,7 @@ one thing it changes there is a folder's name, when you archive a project.
 - **Load to MacBook:** copy a set or a whole project to the Mac, ready to open.
 - **On My Mac:** see which projects are backed up, and what's changed since.
 - **Send to Harddrive:** put a clean copy in a folder of its own on the drive.
+- **Run full backup:** send everything that's out of date or not backed up.
 
 **Before you delete any backup, open the new copy in Live and play it through.**
 The app checks that every sample it linked is there. It can't hear whether the
@@ -52,9 +53,11 @@ backup](docs/how-it-works.md#before-you-delete-a-backup).
 | Sync | Reading the drive to refresh the list of projects |
 | Load | Copying from the drive to the Mac |
 | Send | Copying from the Mac to the clean folder |
+| Full backup | Sending every project that's out of date or not backed up |
 | Relink | Pointing a set at its samples' new places, so Live finds them |
 | Archive | Hiding a project from the list. It stays on the drive, with `(archived)` added to its folder's name |
 | Original | The old project on the drive that a copy was made from |
+| Out of date | Changed on the Mac since it was last sent |
 | Older version | What was in the clean folder before you updated it. A full copy, kept in `Older versions` |
 | Missing sample | One the app couldn't find anywhere. It's listed in the report |
 | Needs review | A sample where the app wasn't sure which file is the right one |

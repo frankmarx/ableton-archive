@@ -32,11 +32,16 @@ browse with the drive unplugged. Sync again after the drive's contents change.
 Copies one set or a whole project to the Mac. The window shows the size,
 what's missing and where it will go before anything is copied. Then the app:
 
-1. Finds every sample the sets play, wherever it is.
+1. Finds every sample the sets play. It looks in the project, then where the set
+   last saw the sample, then anywhere on the drive by name and size, confirmed
+   with the checksum Ableton saves.
 2. Copies the sets and samples. Samples from outside the project go in
    `Samples/Imported`.
 3. Clears old takes from the copy, and links each sample to its new place.
 4. Checks the finished copy, then shows a report.
+
+To call the copy something else, click its name in the window. It can go in any
+folder inside the projects folder, but never inside another project.
 
 The report is saved in the project as `Loaded from drive.txt`. Loading the same
 project again makes a second copy with `(2)` in its name.
@@ -49,6 +54,20 @@ The others go in `Samples/Needs Review`, with `ALT` in the name.
 Hides a project you're done with. It adds `(archived)` to the folder's name on
 the drive and changes nothing inside. **Show archived** lists them, and **Put
 back in the list** undoes it.
+
+Other projects that borrow its samples still load in the app. If you open one of
+those straight from the drive, Live will ask you to find the samples again.
+
+### Before you delete a backup
+
+Test the loaded copy in Live first.
+
+1. Open each set in the loaded project and play it through.
+2. Check that Live isn't reporting missing files, and read
+   `Loaded from drive.txt` for missing or uncertain samples.
+3. Remember that the copy leaves out old takes. Only the original has them.
+
+Until every set passes, keep the original and its backups.
 
 ## On My Mac
 

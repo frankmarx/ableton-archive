@@ -23,8 +23,8 @@ npm run build
 ```
 
 Needs Node 20.19+. `docs/setup.md` has users put it in `node/`, which isn't in
-git, and the launcher uses that one first. After a backend change, restart the server, `npm run dev`
-included. Before calling work done, run lint, test and build.
+git, and the launcher uses that one first. After a backend change, restart the server,
+`npm run dev` included. Before calling work done, run lint, test and build.
 
 ## Rules that must hold
 
@@ -85,7 +85,8 @@ polls `/api/job`.
 | `settings.json` | The user's drive, folders and limits. In git with the defaults, for the user to edit |
 | `settings.example.json` | The same defaults, to go back to. Change both together |
 | `backend/src/config/` | `settings.mjs` checks and explains that file, `config.mjs` loads and saves it |
-| `docs/` | For the user: setup and settings, and how the app behaves. Keep both current |
+| `README.md` | A short overview and glossary. Details go in `docs/` |
+| `docs/` | `setup.md` and `how-it-works.md` for users, `dev-setup.md` for developers. Keep them current |
 | `backend/src/router.mjs`, `routes/` | The API, kept thin |
 | `backend/src/sync/` | Reading the drive; `setXml.mjs` knows the `.als` layout |
 | `backend/src/load/` | Finding samples, planning, copying, relinking, the report. Used by sends too |

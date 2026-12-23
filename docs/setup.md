@@ -2,7 +2,8 @@
 
 For a first-time user with a MacBook, Ableton Live and a hard drive. Nothing
 else has to be installed, and you don't need to know how to code. What the app
-does once it's running is in [how-it-works.md](how-it-works.md).
+does once it's running is in [how-it-works.md](how-it-works.md). To change the
+app's code, see [dev-setup.md](dev-setup.md).
 
 You need macOS 13.5 or newer, and the internet for setup. After the first start,
 the app works offline.
@@ -160,8 +161,9 @@ Your `settings.json` looks something like this:
 | `warnBelowGB` | A copy that would leave less space than this gets a warning first |
 
 To change them later, right-click `settings.json` in your folder and choose
-**Open With > TextEdit**. Save it, then quit the app and start it again. You can also press **Change**
-next to a folder in the app, which writes to the same file and needs no restart.
+**Open With > TextEdit**. Save it, then quit the app and start it again. You can
+also press **Change** next to a folder in the app, which writes to the same file
+and needs no restart.
 
 - `driveFolder` and `cleanFolder` are inside the drive named in `driveName`. A
   full path starting with `/Volumes/` works too. Both have to be on the same
@@ -213,37 +215,11 @@ The next start installs anything new, so be online for it.
 
 ## Removing the app
 
-Quit it, then drag its folder to the Trash. Node and your
-settings go with it. Your projects stay, on the Mac and on the drive. npm, which
-comes with Node, also leaves some downloads in a hidden folder. This deletes
-them, but skip it if you use Node for anything else:
+Quit it, then drag its folder to the Trash. Node and your settings go with it.
+Your projects stay, on the Mac and on the drive. npm, which comes with Node,
+also leaves some downloads in a hidden folder. This deletes them, but skip it if
+you use Node for anything else:
 
 ```
 rm -rf ~/.npm
 ```
-
-## Working on the code
-
-To change the app itself, clone it with git instead of step 3, and update with
-`git pull`. Any Node from 20.19 works. To use the one from step 4, run
-`export PATH="$PWD/node/bin:$PATH"` in the app's folder first, once per Terminal
-window.
-
-`settings.json` is in git, so keep your own out of your commits. Run this once
-before you edit it:
-
-```
-git update-index --skip-worktree settings.json
-```
-
-Then:
-
-```
-npm run dev      # live reload, at http://localhost:5180
-npm test
-npm run lint
-npm run build
-```
-
-`CLAUDE.md` has the code layout and the rules that keep the drive safe.
-`CONTEXT.md` explains how Ableton stores projects.
